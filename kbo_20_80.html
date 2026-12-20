@@ -1,0 +1,3381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KBO 20-80 스케일 아카이브</title>
+  <style>
+    :root {
+      --bg: #F7F8FA;
+      --surface: #FFFFFF;
+      --ink: #18181B;
+      --muted: #667085;
+      --line: #E4E7EC;
+      --line-strong: #D0D5DD;
+      --soft: #F2F4F7;
+      --accent: #18181B;
+      --danger: #D92D20;
+      --danger-bg: #FEF3F2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--soft);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #27272A;
+      border-color: #27272A;
+    }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #FECDCA;
+      background: var(--danger-bg);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #FEE4E2;
+    }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--soft);
+      color: var(--ink);
+    }
+    .btn-sm {
+      height: 28px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+    .btn-xs {
+      height: 24px;
+      padding: 0 7px;
+      font-size: 11px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .badge-soft {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--soft);
+      color: #475467;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: #344054;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s;
+    }
+    .status-pill:hover {
+      background: var(--soft);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #98A2B3;
+      flex-shrink: 0;
+    }
+    .status-pill.is-live {
+      border-color: #A6F4C5;
+      background: #ECFDF3;
+      color: #027A48;
+    }
+    .status-pill.is-live .status-dot {
+      background: #12B76A;
+    }
+    .status-pill.is-readonly {
+      border-color: #B2DDFF;
+      background: #EFF8FF;
+      color: #175CD3;
+    }
+    .status-pill.is-readonly .status-dot {
+      background: #2E90FA;
+    }
+
+    /* Main Container */
+    .main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Banners */
+    .info-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #B2DDFF;
+      background: #EFF8FF;
+      color: #175CD3;
+      font-size: 12.5px;
+    }
+
+    /* Top Segment Tabs */
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: #EAECF0;
+      border: 1px solid var(--line);
+    }
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: #475467;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .seg-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #475467;
+    }
+    .seg-btn.active .seg-count {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .hint-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Two-Row Filter Card */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-row-1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-row-2 {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 6px;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+      align-items: center;
+    }
+    .filter-row-2::-webkit-scrollbar {
+      height: 5px;
+    }
+    .filter-row-2::-webkit-scrollbar-thumb {
+      background: #D0D5DD;
+      border-radius: 999px;
+    }
+
+    .select, .input, .textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.12s;
+    }
+    .select:focus, .input:focus, .textarea:focus {
+      border-color: var(--ink);
+    }
+    .select {
+      height: 34px;
+      padding: 0 10px;
+      cursor: pointer;
+    }
+    .input {
+      height: 34px;
+      padding: 0 10px;
+    }
+    .textarea {
+      width: 100%;
+      padding: 10px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 200px;
+      min-width: 180px;
+    }
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 28px 0 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: #F9FAFB;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input:focus {
+      background: var(--surface);
+      border-color: var(--ink);
+    }
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: #98A2B3;
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: #98A2B3;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 5px;
+    }
+    .search-clear:hover {
+      color: var(--ink);
+    }
+    .search-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      z-index: 40;
+      box-shadow: 0 10px 24px rgba(16, 24, 40, 0.08);
+    }
+    .search-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 0;
+      border-bottom: 1px solid #F2F4F7;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .search-item:last-child {
+      border-bottom: 0;
+    }
+    .search-item:hover {
+      background: #F9FAFB;
+    }
+
+    .chip-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      height: 29px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: #475467;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .chip-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .chip-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .corner-tag {
+      flex-shrink: 0;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #EFF8FF;
+      color: #175CD3;
+      border: 1px solid #B2DDFF;
+      margin-left: 4px;
+    }
+
+    /* Dropdown Menu */
+    .menu-wrap {
+      position: relative;
+    }
+    .menu-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      min-width: 190px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 4px;
+      z-index: 40;
+      box-shadow: 0 10px 24px rgba(16, 24, 40, 0.08);
+    }
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .menu-item:hover {
+      background: var(--soft);
+    }
+    .menu-item-danger {
+      color: var(--danger);
+    }
+    .menu-item-danger:hover {
+      background: var(--danger-bg);
+    }
+    .menu-sep {
+      height: 1px;
+      background: var(--line);
+      margin: 4px 0;
+    }
+
+    /* 7-Tier Outlined Legend Strip */
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .legend-title {
+      font-weight: 700;
+      color: var(--ink);
+      margin-right: 2px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* Outlined 20-80 Pills & Chips (CRITICAL) */
+    .grade-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: #18181B;
+      border: 1.25px solid #D0D5DD;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .inline-chip {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: #18181B;
+      border: 1.25px solid #D0D5DD;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .inline-chip.hl {
+      box-shadow: 0 0 0 1.5px #18181B;
+    }
+    .inline-chip .chip-lbl {
+      color: #475467;
+      font-weight: 600;
+    }
+    .inline-chip .chip-val {
+      color: #18181B;
+      font-weight: 700;
+    }
+    .chip-wrap-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    /* Table Card */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .table-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #F9FAFB;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    table.data-table th {
+      padding: 9px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475467;
+      background: #F9FAFB;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      user-select: none;
+    }
+    table.data-table th.sortable {
+      cursor: pointer;
+    }
+    table.data-table th.sortable:hover {
+      color: var(--ink);
+    }
+    table.data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #F2F4F7;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    table.data-table tbody tr {
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    table.data-table tbody tr:hover {
+      background: #F9FAFB;
+    }
+    table.data-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .center { text-align: center !important; }
+    .nowrap { white-space: nowrap; }
+    .border-l { border-left: 1px solid var(--line); }
+    .hl-col { background: #F8FAFC !important; }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      background: inherit;
+      z-index: 2;
+    }
+    table.data-table thead .sticky-col {
+      background: #F9FAFB;
+      z-index: 3;
+    }
+    table.data-table tbody tr .sticky-col {
+      background: #FFFFFF;
+    }
+    table.data-table tbody tr:hover .sticky-col {
+      background: #F9FAFB;
+    }
+    .player-name {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .team-chip {
+      display: inline-flex;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--soft);
+      color: #344054;
+      white-space: nowrap;
+    }
+    .season-chip {
+      display: inline-flex;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #EFF8FF;
+      color: #175CD3;
+      border: 1px solid #B2DDFF;
+      vertical-align: middle;
+    }
+    .check-cmp {
+      width: 15px;
+      height: 15px;
+      accent-color: #18181B;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    .empty-box {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Footer */
+    .app-footer {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Overlays, Drawers & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay.drawer-mode {
+      padding: 0;
+      justify-content: flex-end;
+    }
+    .overlay-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.35);
+      backdrop-filter: blur(1px);
+    }
+    .drawer {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .modal {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1;
+      box-shadow: 0 20px 40px rgba(16, 24, 40, 0.14);
+    }
+    .modal-sm {
+      max-width: 460px;
+    }
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .panel-actions {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #F9FAFB;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .panel-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+    .panel-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--line);
+      background: #F9FAFB;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .subcard {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+    .subcard-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Gauge Bar */
+    .gauge-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .gauge-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .gauge-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: #F2F4F7;
+      border: 1px solid #EAECF0;
+    }
+    .gauge-mid {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      left: 50%;
+      width: 1px;
+      background: #98A2B3;
+      border-left: 1px dashed #98A2B3;
+    }
+    .gauge-marker {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1.75px solid #18181B;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Forms */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #344054;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .dyn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .form-error {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-bg);
+      border: 1px solid #FECDCA;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .code-box {
+      background: #F9FAFB;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: #344054;
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .delta-up {
+      color: #027A48;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .delta-dn {
+      color: #D92D20;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      padding: 9px 16px;
+      border-radius: 9px;
+      background: #18181B;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      pointer-events: none;
+    }
+    .toast.is-error {
+      background: #B42318;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .form-grid-3, .form-grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .header-inner {
+        padding: 10px 12px;
+      }
+      .brand-title {
+        font-size: 15.5px;
+      }
+      .main {
+        padding: 12px;
+      }
+      .form-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-title">KBO 20-80 스케일 아카이브</span>
+        <span id="hdr-season-badge" class="badge-soft tabular">2026</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="btn-status-modal" type="button" class="status-pill" title="실시간 DB 및 관리자 설정">
+          <span class="status-dot"></span>
+          <span id="status-pill-text">로컬 미리보기</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Optional Empty-DB Upload Banner (Canvas or Admin when DB empty) -->
+    <div id="seed-banner" class="info-banner hidden">
+      <span>연결된 Firestore DB가 비어 있습니다. 초기 2026 LG 트윈스(타자 16명 · 투수 18명) 데이터를 업로드할 수 있습니다.</span>
+      <button id="btn-seed-banner" type="button" class="btn btn-primary btn-sm">초기 데이터 DB 업로드</button>
+    </div>
+
+    <!-- Top Segment Tabs -->
+    <div class="tabs-row">
+      <div class="segmented" role="tablist" aria-label="선수 구분">
+        <button id="tab-hitter" type="button" class="seg-btn active" role="tab" aria-selected="true">
+          <span>타자</span>
+          <span id="cnt-hitter" class="seg-count tabular">16</span>
+        </button>
+        <button id="tab-pitcher" type="button" class="seg-btn" role="tab" aria-selected="false">
+          <span>투수</span>
+          <span id="cnt-pitcher" class="seg-count tabular">18</span>
+        </button>
+      </div>
+      <span id="mode-hint" class="hint-text">행 클릭: 시즌별 누적 이력 · 체크박스: 최대 3명 비교</span>
+    </div>
+
+    <!-- Two-Row Single-Line Filter Bar -->
+    <section class="filter-card" aria-label="필터 및 검색">
+      <!-- Row 1 -->
+      <div class="filter-row-1">
+        <select id="filter-season" class="select" aria-label="시즌 선택">
+          <option value="latest">최신 시즌</option>
+        </select>
+
+        <select id="filter-team" class="select" aria-label="구단 선택"></select>
+
+        <div class="search-wrap" id="search-wrap">
+          <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input id="global-search" class="search-input" type="text" autocomplete="off" placeholder="선수 이름·구단 검색 (단축키 /)" />
+          <button id="btn-search-clear" type="button" class="search-clear hidden" aria-label="검색어 지우기">✕</button>
+          <div id="search-dropdown" class="search-dropdown hidden"></div>
+        </div>
+
+        <!-- Pitcher View Toggle -->
+        <div id="pitcher-view-toggle" class="segmented hidden" style="padding:2px;">
+          <button id="view-compact" type="button" class="seg-btn active" style="height:28px;padding:0 10px;font-size:12px;">컴팩트</button>
+          <button id="view-matrix" type="button" class="seg-btn" style="height:28px;padding:0 10px;font-size:12px;">매트릭스</button>
+        </div>
+
+        <button id="btn-compare" type="button" class="btn" disabled>
+          <span>비교</span>
+          <span id="compare-count" class="badge-soft tabular">0</span>
+        </button>
+
+        <button id="btn-open-add" type="button" class="btn btn-primary admin-only">+ 선수/시즌 추가</button>
+
+        <div class="menu-wrap" id="export-menu-wrap">
+          <button id="btn-export-menu" type="button" class="btn">내보내기/관리 ▾</button>
+          <div id="export-dropdown" class="menu-dropdown hidden">
+            <button id="act-export-json" type="button" class="menu-item">JSON 백업 내보내기</button>
+            <label id="act-import-label" class="menu-item admin-only" style="cursor:pointer;">
+              JSON 백업 불러오기
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="act-export-csv" type="button" class="menu-item">현재 탭 CSV 내보내기</button>
+            <div class="menu-sep admin-only"></div>
+            <button id="act-reset-seed" type="button" class="menu-item menu-item-danger admin-only">초기 34명 데이터 복원</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Full-width Single Horizontal Row Chips -->
+      <div id="filter-row-chips" class="filter-row-2"></div>
+    </section>
+
+    <!-- 7-Tier Outlined Legend Strip -->
+    <div id="legend-strip" class="legend-strip"></div>
+
+    <!-- Table Card -->
+    <section class="table-card">
+      <div class="table-meta">
+        <div>
+          표시 중 <strong id="visible-count" class="tabular" style="color:var(--ink);">16</strong>명
+          <span id="corner-of-note" class="corner-tag hidden">코너 외야 통합 (LF·RF)</span>
+        </div>
+        <button id="btn-reset-filters" type="button" class="btn btn-xs btn-ghost hidden">필터 초기화</button>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div id="empty-box" class="empty-box hidden">조건에 맞는 선수가 없습니다.</div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    KBO 20-80 스케일 아카이브 · 종합/평균 점수 없이 개별 원점수만 표시합니다. (타자 16명 · 투수 18명 2026 LG 초기 데이터 내장)
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Player Detail Slide-Over Drawer -->
+  <div id="drawer-overlay" class="overlay drawer-mode hidden">
+    <div class="overlay-backdrop" data-close="drawer"></div>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drw-name">
+      <div class="panel-header">
+        <div style="min-width:0;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            <h2 id="drw-name" class="panel-title" style="font-size:20px;"></h2>
+            <span id="drw-type-badge" class="badge-soft"></span>
+            <span id="drw-team-badge" class="team-chip"></span>
+            <span id="drw-season-cnt" class="hint-text tabular"></span>
+          </div>
+          <div id="drw-season-pills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" data-close="drawer" aria-label="닫기">✕</button>
+      </div>
+      <div class="panel-actions">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button id="drw-btn-new-season" type="button" class="btn btn-sm btn-primary admin-only">+ 새 시즌 추가</button>
+          <button id="drw-btn-edit" type="button" class="btn btn-sm admin-only">수정</button>
+          <button id="drw-btn-compare" type="button" class="btn btn-sm">비교 담기</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="drw-btn-del-season" type="button" class="btn btn-sm btn-danger admin-only hidden">현재 시즌 삭제</button>
+          <button id="drw-btn-del-player" type="button" class="btn btn-sm btn-danger admin-only">선수 삭제</button>
+        </div>
+      </div>
+      <div id="drw-body" class="panel-body"></div>
+    </aside>
+  </div>
+
+  <!-- Comparison Modal -->
+  <div id="compare-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="compare"></div>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">선수 20-80 비교 (최대 3명)</h3>
+          <p class="hint-text" style="margin:3px 0 0;">종합 점수 없이 원점수 레이더와 항목별 수치를 그대로 비교합니다.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" data-close="compare" aria-label="닫기">✕</button>
+      </div>
+      <div id="compare-body" class="panel-body"></div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Player & Season Modal -->
+  <div id="add-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="add"></div>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="panel-header">
+        <div>
+          <h3 id="add-modal-title" class="panel-title">선수 / 시즌 추가</h3>
+          <p class="hint-text" style="margin:3px 0 0;">개별 입력 또는 메모장 양식 텍스트 일괄 붙여넣기를 지원합니다.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" data-close="add" aria-label="닫기">✕</button>
+      </div>
+      <div style="padding:10px 20px;border-bottom:1px solid var(--line);background:#F9FAFB;display:flex;align-items:center;gap:8px;">
+        <div class="segmented" style="padding:2px;">
+          <button id="add-tab-single" type="button" class="seg-btn active" style="height:28px;font-size:12px;">개별 입력</button>
+          <button id="add-tab-bulk" type="button" class="seg-btn" style="height:28px;font-size:12px;">텍스트 일괄 붙여넣기</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Single Form -->
+      <form id="form-single" class="panel-body" novalidate>
+        <input id="f-edit-id" type="hidden" />
+        <input id="f-orig-year" type="hidden" />
+        <div id="form-single-error" class="form-error hidden"></div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="f-type">구분</label>
+            <select id="f-type" class="select">
+              <option value="hitter">타자</option>
+              <option value="pitcher">투수</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-name">선수 이름 *</label>
+            <input id="f-name" class="input" type="text" placeholder="예: 박해민" required />
+          </div>
+          <div class="field">
+            <label for="f-year">시즌 연도 *</label>
+            <input id="f-year" class="input tabular" type="number" min="1982" max="2100" value="2026" required />
+          </div>
+        </div>
+
+        <div class="field" style="max-width:220px;">
+          <label for="f-team">구단</label>
+          <select id="f-team" class="select"></select>
+        </div>
+
+        <!-- Hitter Tools -->
+        <div id="f-hitter-fields" class="subcard">
+          <div class="subcard-title">타자 툴 (20-80)</div>
+          <div class="form-grid-4">
+            <div class="field"><label for="f-contact">컨택</label><select id="f-contact" class="select tabular"></select></div>
+            <div class="field"><label for="f-eye">선구</label><select id="f-eye" class="select tabular"></select></div>
+            <div class="field"><label for="f-power">파워</label><select id="f-power" class="select tabular"></select></div>
+            <div class="field"><label for="f-speed">주루</label><select id="f-speed" class="select tabular"></select></div>
+          </div>
+          <div style="margin-top:14px;">
+            <div class="subcard-title">
+              <span>수비 포지션 등급 (DH 제외)</span>
+              <button id="btn-add-def-row" type="button" class="btn btn-xs">+ 포지션 추가</button>
+            </div>
+            <div id="f-def-rows"></div>
+          </div>
+        </div>
+
+        <!-- Pitcher Tools -->
+        <div id="f-pitcher-fields" class="subcard hidden">
+          <div class="subcard-title">투수 구종 (포크 입력 시 스플로 자동 변환) &amp; 제구</div>
+          <div style="margin-bottom:12px;max-width:160px;">
+            <div class="field"><label for="f-command">제구</label><select id="f-command" class="select tabular"></select></div>
+          </div>
+          <div class="subcard-title">
+            <span>보유 구종</span>
+            <button id="btn-add-pitch-row" type="button" class="btn btn-xs">+ 구종 추가</button>
+          </div>
+          <div id="f-pitch-rows"></div>
+        </div>
+
+        <div class="field">
+          <label for="f-memo">스카우팅 메모 (선택)</label>
+          <textarea id="f-memo" class="textarea" rows="2" placeholder="특징, 성장 포인트 등을 자유롭게 기록하세요."></textarea>
+        </div>
+
+        <div class="panel-footer" style="margin:0 -20px -18px;">
+          <button type="button" class="btn" data-close="add">취소</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+
+      <!-- Tab 2: Bulk Text Paste -->
+      <div id="panel-bulk" class="panel-body hidden">
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="b-year">시즌 연도</label>
+            <input id="b-year" class="input tabular" type="number" min="1982" max="2100" value="2026" />
+          </div>
+          <div class="field">
+            <label for="b-team">구단</label>
+            <select id="b-team" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="b-mode">인식 모드</label>
+            <select id="b-mode" class="select">
+              <option value="auto">자동 감지 (타자/투수)</option>
+              <option value="hitter">타자 고정</option>
+              <option value="pitcher">투수 고정</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="b-textarea">텍스트 붙여넣기 (여러 줄로 이어진 항목 자동 병합)</label>
+          <textarea id="b-textarea" class="textarea" rows="7" placeholder="예시(타자):&#10;박해민: 컨택 60 / 선구 55 / 파워 35 / 주루 65 / CF 80&#10;구본혁: 컨택 50 / 선구 55 / 파워 30 / 주루 55 /&#10;    ss 60, 3B 65, 2B 60&#10;&#10;예시(투수):&#10;카라스코: 포심 50, 투심 55, 커터 55, 슬라 60, 포크 50,&#10;    커브 50 / 제구 65"></textarea>
+        </div>
+        <div id="bulk-preview" class="subcard">
+          <div class="hint-text">위 입력창에 붙여넣으면 파싱 결과가 여기에 실시간 표시됩니다.</div>
+        </div>
+        <div class="panel-footer" style="margin:0 -20px -18px;">
+          <button type="button" class="btn" data-close="add">취소</button>
+          <button id="btn-bulk-save" type="button" class="btn btn-primary" disabled>파싱 결과 저장 (0건)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin / Realtime DB Settings Modal -->
+  <div id="status-overlay" class="overlay hidden">
+    <div class="overlay-backdrop" data-close="status"></div>
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">관리자 / 실시간 DB 설정</h3>
+          <p id="st-modal-desc" class="hint-text" style="margin:4px 0 0;"></p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" data-close="status" aria-label="닫기">✕</button>
+      </div>
+      <div class="panel-body">
+        <!-- Auth Box (shown when Firebase mode is active) -->
+        <div id="st-auth-box" class="subcard hidden">
+          <div class="subcard-title">관리자 인증</div>
+          <div id="st-signed-in" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12.5px;">로그인 계정: <strong id="st-user-email"></strong></div>
+            <div style="font-size:11.5px;color:var(--muted);" class="tabular">UID: <span id="st-user-uid"></span></div>
+            <button id="btn-logout" type="button" class="btn btn-sm">로그아웃</button>
+          </div>
+          <form id="form-login" class="hidden" style="display:flex;flex-direction:column;gap:8px;" novalidate>
+            <div id="login-error" class="form-error hidden"></div>
+            <button id="btn-google-login" type="button" class="btn" style="width:100%;">Google 계정으로 로그인</button>
+            <div class="hint-text" style="text-align:center;">또는 이메일 로그인</div>
+            <input id="login-email" class="input" type="email" autocomplete="username" placeholder="이메일" required />
+            <input id="login-password" class="input" type="password" autocomplete="current-password" placeholder="비밀번호" required />
+            <button type="submit" class="btn btn-primary" style="width:100%;">이메일로 로그인</button>
+          </form>
+        </div>
+
+        <!-- Seed DB Action -->
+        <div id="st-seed-box" class="subcard hidden">
+          <div class="subcard-title">초기 데이터 DB 업로드</div>
+          <p class="hint-text" style="margin:0 0 8px;">2026 LG 트윈스(타자 16명 · 투수 18명) 초기 데이터를 Firestore에 일괄 업로드합니다.</p>
+          <button id="btn-seed-modal" type="button" class="btn btn-primary btn-sm" style="width:100%;">초기 데이터 DB 업로드 (2026 LG 34명)</button>
+        </div>
+
+        <!-- Firestore Security Rules -->
+        <div class="subcard">
+          <div class="subcard-title">
+            <span>Firestore 보안 규칙</span>
+            <button id="btn-copy-rules" type="button" class="btn btn-xs">규칙 복사</button>
+          </div>
+          <pre id="rules-code" class="code-box" style="margin:0;">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /players/{playerId} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && (request.auth.uid == "본인_UID"
+            || request.auth.token.email == "본인_이메일");
+    }
+  }
+}</pre>
+        </div>
+
+        <!-- 4-Step Deployment Guide -->
+        <div class="subcard">
+          <div class="subcard-title">실제 링크 배포 4단계</div>
+          <ol style="margin:0;padding-left:18px;font-size:12px;color:#475467;line-height:1.7;">
+            <li>Firebase 콘솔에서 웹 앱을 만들고 설정값(<code>apiKey</code> 등)을 복사합니다.</li>
+            <li>이 파일 상단 <code>CUSTOM_FIREBASE_CONFIG</code>와 <code>ADMIN_UID</code>(또는 <code>ADMIN_EMAIL</code>)에 붙여넣습니다.</li>
+            <li>파일 이름을 <strong>index.html</strong>로 저장합니다.</li>
+            <li>Netlify / Cloudflare Pages / GitHub Pages에 업로드하면 실시간 공유 링크가 완성됩니다.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-app Confirm Modal (No alert/confirm) -->
+  <div id="confirm-overlay" class="overlay hidden" style="z-index:90;">
+    <div class="overlay-backdrop" data-close="confirm"></div>
+    <div class="modal modal-sm" role="alertdialog" aria-modal="true">
+      <div class="panel-header">
+        <h3 id="confirm-title" class="panel-title">확인</h3>
+      </div>
+      <div class="panel-body">
+        <p id="confirm-desc" style="margin:0;font-size:13px;color:#475467;line-height:1.55;"></p>
+      </div>
+      <div class="panel-footer">
+        <button id="confirm-cancel" type="button" class="btn">취소</button>
+        <button id="confirm-ok" type="button" class="btn btn-danger">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. FIREBASE STANDALONE CONFIGURATION
+         - Netlify / Cloudflare Pages / GitHub Pages 배포 시 아래 값만 채워 넣으세요.
+         - 비워두면(그리고 __firebase_config도 없으면) 즉시 '로컬 미리보기' 모드로 동작합니다.
+         ====================================================================== */
+      const CUSTOM_FIREBASE_CONFIG = {
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: ""
+      };
+      const ADMIN_UID = "";   // 본인 Firebase Auth UID (비워두면 아래 ADMIN_EMAIL로 확인)
+      const ADMIN_EMAIL = ""; // 본인 관리자 이메일
+
+      /* ======================================================================
+         2. CONSTANTS & DOMAIN RULES
+         ====================================================================== */
+      const STORAGE_KEY_V5 = 'kbo_2080_archive_v5';
+      const LEGACY_KEYS = ['kbo_2080_archive_v4', 'kbo_2080_archive_v3', 'kbo_2080_archive_v2'];
+
+      const KBO_TEAMS = ['LG', 'KIA', '삼성', '두산', 'KT', 'SSG', '롯데', '한화', 'NC', '키움'];
+      const HITTER_POS_FILTER = ['전체', 'C', '1B', '2B', '3B', 'SS', 'CF', 'LF', 'RF'];
+      const HITTER_POS_EDIT = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
+      const CANONICAL_PITCH_ORDER = ['포심', '투심', '커터', '슬라', '커브', '첸졉', '스플'];
+      const GRADE_STEPS = [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80];
+
+      const TIER_COLORS = [
+        { min: 80, max: 80, color: '#7E4BD8', label: '80' },
+        { min: 70, max: 75, color: '#2E5BE3', label: '70–75' },
+        { min: 60, max: 65, color: '#2FA6DD', label: '60–65' },
+        { min: 50, max: 55, color: '#65B438', label: '50–55' },
+        { min: 40, max: 45, color: '#E59819', label: '40–45' },
+        { min: 30, max: 35, color: '#E04352', label: '30–35' },
+        { min: 20, max: 25, color: '#1E232A', label: '20–25' }
+      ];
+
+      /* ======================================================================
+         3. NORMALIZATION & SORTING HELPERS
+         ====================================================================== */
+      function normalizeTeam(raw) {
+        if (!raw) return 'LG';
+        var s = String(raw).trim().split(/\s+/)[0];
+        for (var i = 0; i < KBO_TEAMS.length; i++) {
+          if (KBO_TEAMS[i].toLowerCase() === s.toLowerCase()) return KBO_TEAMS[i];
+        }
+        return s || 'LG';
+      }
+
+      function normalizePitchName(raw) {
+        if (!raw) return '';
+        var s = String(raw).trim();
+        if (s === '포크' || s === '포크볼' || s === '스플리터' || s.toUpperCase() === 'FS' || s.toUpperCase() === 'SPL') return '스플';
+        if (s === '체인지업' || s === '체인지' || s === '첸접' || s.toUpperCase() === 'CH') return '첸졉';
+        if (s === '슬라이더' || s.toUpperCase() === 'SL') return '슬라';
+        if (s === '직구' || s === '패스트볼' || s.toUpperCase() === 'FF') return '포심';
+        if (s === '싱커' || s.toUpperCase() === 'SI' || s.toUpperCase() === 'FT') return '투심';
+        if (s.toUpperCase() === 'FC') return '커터';
+        if (s.toUpperCase() === 'CB' || s.toUpperCase() === 'CU') return '커브';
+        return s;
+      }
+
+      function sortPitchEntries(pitchMap) {
+        if (!pitchMap || typeof pitchMap !== 'object') return [];
+        var normalized = {};
+        Object.keys(pitchMap).forEach(function (k) {
+          var nk = normalizePitchName(k);
+          if (!nk) return;
+          var val = clampGrade(pitchMap[k]);
+          if (normalized[nk] == null || nk === k) {
+            normalized[nk] = val;
+          }
+        });
+        var entries = Object.keys(normalized).map(function (k) {
+          return [k, normalized[k]];
+        });
+        entries.sort(function (a, b) {
+          var ia = CANONICAL_PITCH_ORDER.indexOf(a[0]);
+          var ib = CANONICAL_PITCH_ORDER.indexOf(b[0]);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a[0].localeCompare(b[0], 'ko');
+        });
+        return entries;
+      }
+
+      function normalizePitchMap(pitchMap) {
+        var out = {};
+        sortPitchEntries(pitchMap).forEach(function (pair) {
+          out[pair[0]] = pair[1];
+        });
+        return out;
+      }
+
+      function stripDHFromDefense(defMap) {
+        var out = {};
+        if (!defMap || typeof defMap !== 'object') return out;
+        Object.keys(defMap).forEach(function (k) {
+          var pos = String(k).trim().toUpperCase();
+          if (!pos || pos === 'DH') return;
+          if (HITTER_POS_EDIT.indexOf(pos) !== -1) {
+            out[pos] = clampGrade(defMap[k]);
+          }
+        });
+        return out;
+      }
+
+      function sortDefenseEntries(defMap) {
+        var clean = stripDHFromDefense(defMap);
+        return Object.keys(clean).sort(function (a, b) {
+          return HITTER_POS_EDIT.indexOf(a) - HITTER_POS_EDIT.indexOf(b);
+        }).map(function (k) {
+          return [k, clean[k]];
+        });
+      }
+
+      function clampGrade(v) {
+        var n = Number(v);
+        if (!isFinite(n)) return 50;
+        var rounded = Math.round(n / 5) * 5;
+        return Math.max(20, Math.min(80, rounded));
+      }
+
+      function getTierColor(score) {
+        var n = clampGrade(score);
+        for (var i = 0; i < TIER_COLORS.length; i++) {
+          if (n >= TIER_COLORS[i].min && n <= TIER_COLORS[i].max) {
+            return TIER_COLORS[i].color;
+          }
+        }
+        return '#1E232A';
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function makeId(type, name) {
+        return type + '_' + String(name).trim().replace(/\s+/g, '_');
+      }
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function normalizePlayer(raw) {
+        if (!raw || typeof raw !== 'object' || !raw.name) return null;
+        var type = (raw.type === 'pitcher' || raw.role === 'pitcher') ? 'pitcher' : 'hitter';
+        var team = normalizeTeam(raw.team);
+        var rawSeasons = [];
+        if (Array.isArray(raw.seasons)) {
+          rawSeasons = raw.seasons;
+        } else if (raw.seasons && typeof raw.seasons === 'object') {
+          rawSeasons = Object.keys(raw.seasons).map(function (yrKey) {
+            var s = raw.seasons[yrKey];
+            if (!s || typeof s !== 'object') return null;
+            return Object.assign({ year: Number(s.year || yrKey) }, s);
+          }).filter(Boolean);
+        }
+        var seasons = rawSeasons.map(function (s) {
+          var yr = Number(s.year) || 2026;
+          var sTeam = normalizeTeam(s.team || team);
+          if (type === 'hitter') {
+            return {
+              year: yr,
+              team: sTeam,
+              contact: clampGrade(s.contact),
+              eye: clampGrade(s.eye),
+              power: clampGrade(s.power),
+              speed: clampGrade(s.speed),
+              defense: stripDHFromDefense(s.defense)
+            };
+          }
+          return {
+            year: yr,
+            team: sTeam,
+            pitches: normalizePitchMap(s.pitches),
+            command: clampGrade(s.command)
+          };
+        }).sort(function (a, b) {
+          return b.year - a.year;
+        });
+        if (!seasons.length) return null;
+        return {
+          id: raw.id ? String(raw.id) : makeId(type, raw.name),
+          type: type,
+          name: String(raw.name).trim(),
+          team: team,
+          memo: typeof raw.memo === 'string' ? raw.memo : (typeof raw.note === 'string' ? raw.note : ''),
+          seasons: seasons
+        };
+      }
+
+      /* ======================================================================
+         4. EXACT INITIAL 2026 LG 트윈스 DATASET (34 Players: 16 Hitters, 18 Pitchers)
+         ====================================================================== */
+      function buildInitialPlayers() {
+        var hitters = [
+          { name: '박해민', contact: 60, eye: 55, power: 35, speed: 65, defense: { CF: 80 } },
+          { name: '송찬의', contact: 55, eye: 50, power: 60, speed: 55, defense: { LF: 50 } },
+          { name: '오스틴', contact: 70, eye: 65, power: 70, speed: 50, defense: { '1B': 55 } },
+          { name: '문보경', contact: 60, eye: 60, power: 60, speed: 40, defense: { '3B': 55, '1B': 60 } },
+          { name: '문정빈', contact: 50, eye: 45, power: 65, speed: 40, defense: { '1B': 45, '3B': 35 } },
+          { name: '오지환', contact: 40, eye: 55, power: 55, speed: 60, defense: { SS: 60 } },
+          { name: '박동원', contact: 40, eye: 55, power: 60, speed: 30, defense: { C: 55 } },
+          { name: '신민재', contact: 60, eye: 60, power: 30, speed: 65, defense: { '2B': 70 } },
+          { name: '홍창기', contact: 55, eye: 65, power: 35, speed: 55, defense: { RF: 60 } },
+          { name: '문성주', contact: 60, eye: 60, power: 40, speed: 55, defense: { LF: 60 } },
+          { name: '이재원', contact: 40, eye: 40, power: 70, speed: 55, defense: { RF: 45 } },
+          { name: '구본혁', contact: 50, eye: 55, power: 30, speed: 55, defense: { SS: 60, '3B': 65, '2B': 60 } },
+          { name: '천성호', contact: 55, eye: 50, power: 40, speed: 60, defense: { '3B': 40, '1B': 45 } },
+          { name: '이주헌', contact: 40, eye: 40, power: 45, speed: 35, defense: { C: 50 } },
+          { name: '이영빈', contact: 35, eye: 35, power: 45, speed: 60, defense: { SS: 45, '2B': 50 } },
+          { name: '최원영', contact: 40, eye: 35, power: 30, speed: 65, defense: { CF: 50, LF: 55 } }
+        ].map(function (h) {
+          return normalizePlayer({
+            id: makeId('hitter', h.name),
+            type: 'hitter',
+            name: h.name,
+            team: 'LG',
+            memo: '',
+            seasons: [{
+              year: 2026,
+              team: 'LG',
+              contact: h.contact,
+              eye: h.eye,
+              power: h.power,
+              speed: h.speed,
+              defense: h.defense
+            }]
+          });
+        });
+
+        var pitchers = [
+          { name: '카라스코', pitches: { '포심': 50, '투심': 55, '커터': 55, '슬라': 60, '커브': 50, '스플': 50 }, command: 65 },
+          { name: '톨허스트', pitches: { '포심': 60, '커터': 55, '커브': 50, '스플': 45 }, command: 60 },
+          { name: '임찬규', pitches: { '포심': 40, '커터': 40, '커브': 65, '첸졉': 60 }, command: 60 },
+          { name: '송승기', pitches: { '포심': 55, '슬라': 55, '커브': 50, '첸졉': 55 }, command: 55 },
+          { name: '박시원', pitches: { '포심': 55, '슬라': 55, '커브': 45, '첸졉': 40 }, command: 45 },
+          { name: '고우석', pitches: { '포심': 65, '커터': 65, '커브': 65, '스플': 45 }, command: 55 },
+          { name: '손주영', pitches: { '포심': 60, '커터': 60, '커브': 60, '스플': 40 }, command: 55 },
+          { name: '유영찬', pitches: { '포심': 55, '슬라': 70, '스플': 45 }, command: 55 },
+          { name: '케네디', pitches: { '포심': 50, '슬라': 60, '첸졉': 40 }, command: 55 },
+          { name: '우강훈', pitches: { '포심': 60, '커브': 55, '스플': 35 }, command: 45 },
+          { name: '김진수', pitches: { '포심': 45, '슬라': 50, '커브': 55, '첸졉': 55 }, command: 60 },
+          { name: '김영우', pitches: { '포심': 60, '슬라': 50, '커브': 50, '스플': 40 }, command: 45 },
+          { name: '김진성', pitches: { '포심': 50, '스플': 70 }, command: 60 },
+          { name: '장현식', pitches: { '포심': 50, '슬라': 60, '스플': 40 }, command: 55 },
+          { name: '이우찬', pitches: { '포심': 55, '슬라': 55, '커브': 50, '스플': 50 }, command: 45 },
+          { name: '이정용', pitches: { '포심': 40, '슬라': 45, '커브': 45, '스플': 50 }, command: 60 },
+          { name: '김윤식', pitches: { '포심': 40, '슬라': 50, '커브': 45, '첸졉': 50 }, command: 50 },
+          { name: '함덕주', pitches: { '포심': 40, '슬라': 50, '첸졉': 55 }, command: 55 }
+        ].map(function (p) {
+          return normalizePlayer({
+            id: makeId('pitcher', p.name),
+            type: 'pitcher',
+            name: p.name,
+            team: 'LG',
+            memo: '',
+            seasons: [{
+              year: 2026,
+              team: 'LG',
+              pitches: p.pitches,
+              command: p.command
+            }]
+          });
+        });
+
+        return hitters.concat(pitchers);
+      }
+
+      const INITIAL_PLAYERS = buildInitialPlayers();
+
+      /* ======================================================================
+         5. SAFE STORAGE (localStorage + In-memory Fallback + Migration)
+         ====================================================================== */
+      var memoryStorage = null;
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return memoryStorage;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          memoryStorage = val;
+        }
+      }
+
+      function loadLocalPlayers() {
+        var keys = [STORAGE_KEY_V5].concat(LEGACY_KEYS);
+        for (var i = 0; i < keys.length; i++) {
+          var raw = safeGetStorage(keys[i]);
+          if (!raw) continue;
+          try {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              var migrated = parsed.map(normalizePlayer).filter(Boolean);
+              if (migrated.length > 0) {
+                safeSetStorage(STORAGE_KEY_V5, JSON.stringify(migrated));
+                return migrated;
+              }
+            }
+          } catch (e) {
+            // Continue to next key
+          }
+        }
+        var init = clone(INITIAL_PLAYERS);
+        safeSetStorage(STORAGE_KEY_V5, JSON.stringify(init));
+        return init;
+      }
+
+      function saveLocalPlayers() {
+        safeSetStorage(STORAGE_KEY_V5, JSON.stringify(state.players));
+      }
+
+      /* ======================================================================
+         6. APP STATE & RUNTIME GUARDS
+         ====================================================================== */
+      var state = {
+        players: [],
+        activeTab: 'hitter',
+        seasonFilter: 'latest',
+        teamFilter: '전체',
+        posFilter: '전체',
+        pitchFilter: '전체',
+        pitcherView: 'compact',
+        searchQuery: '',
+        sortKey: 'name',
+        sortDir: 'asc',
+        compareIds: [],
+        drawerPlayerId: null,
+        drawerYear: null,
+        parsedBulk: [],
+        // Runtime / Firebase state
+        mode: 'local', // 'local' | 'canvas-firebase' | 'standalone-firebase'
+        fbConnected: false,
+        fbDbEmpty: false,
+        currentUser: null,
+        canEdit: true
+      };
+
+      var fb = {
+        app: null,
+        auth: null,
+        db: null,
+        authMod: null,
+        fsMod: null,
+        colPath: null,
+        unsub: null
+      };
+
+      var toastTimer = null;
+      var confirmCb = null;
+
+      window.addEventListener('error', function (e) {
+        console.warn('[App Error Guard]', e.message || e);
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        console.warn('[App Promise Guard]', e.reason || e);
+      });
+
+      function showToast(msg, isError) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.toggle('is-error', !!isError);
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2500);
+      }
+
+      function openConfirm(title, desc, onOk, okLabel) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        document.getElementById('confirm-ok').textContent = okLabel || '확인';
+        confirmCb = onOk;
+        document.getElementById('confirm-overlay').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        confirmCb = null;
+        document.getElementById('confirm-overlay').classList.add('hidden');
+      }
+
+      function computeCanEdit() {
+        if (state.mode === 'local') return true;
+        if (state.mode === 'canvas-firebase') {
+          if (!ADMIN_UID.trim() && !ADMIN_EMAIL.trim()) return true;
+          if (!state.currentUser || state.currentUser.isAnonymous) return false;
+          if (ADMIN_UID.trim() && state.currentUser.uid === ADMIN_UID.trim()) return true;
+          if (ADMIN_EMAIL.trim() && String(state.currentUser.email || '').toLowerCase() === ADMIN_EMAIL.trim().toLowerCase()) return true;
+          return false;
+        }
+        // standalone-firebase
+        if (!state.currentUser || state.currentUser.isAnonymous) return false;
+        if (ADMIN_UID.trim()) return state.currentUser.uid === ADMIN_UID.trim();
+        if (ADMIN_EMAIL.trim()) return String(state.currentUser.email || '').toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
+        return true;
+      }
+
+      function updateModeUI() {
+        state.canEdit = computeCanEdit();
+        var pill = document.getElementById('btn-status-modal');
+        var text = document.getElementById('status-pill-text');
+        pill.className = 'status-pill';
+
+        if (state.mode === 'local' || !state.fbConnected) {
+          text.textContent = '로컬 미리보기';
+        } else if (state.canEdit) {
+          pill.classList.add('is-live');
+          text.textContent = '실시간 연결됨 · 관리자';
+        } else {
+          pill.classList.add('is-readonly');
+          text.textContent = '실시간 연결됨 · 열람 전용';
+        }
+
+        document.querySelectorAll('.admin-only').forEach(function (el) {
+          el.classList.toggle('hidden', !state.canEdit);
+        });
+
+        var seedBanner = document.getElementById('seed-banner');
+        seedBanner.classList.toggle('hidden', !(state.fbConnected && state.fbDbEmpty && state.canEdit));
+
+        var modeHint = document.getElementById('mode-hint');
+        modeHint.textContent = state.canEdit
+          ? '행 클릭: 시즌별 누적 이력 · 수정 버튼: 즉시 수정 · 체크박스: 최대 3명 비교'
+          : '행 클릭: 시즌별 누적 이력 · 체크박스: 최대 3명 비교 (열람 전용)';
+      }
+
+      /* ======================================================================
+         7. UI RENDERING HELPERS (Outlined-only 7-tier system)
+         ====================================================================== */
+      function gradePill(score) {
+        var n = clampGrade(score);
+        var color = getTierColor(n);
+        return '<span class="grade-pill" style="border-color:' + color + ';">' + n + '</span>';
+      }
+
+      function inlineChip(label, score, highlight) {
+        var n = clampGrade(score);
+        var color = getTierColor(n);
+        var cls = 'inline-chip' + (highlight ? ' hl' : '');
+        return '<span class="' + cls + '" style="border-color:' + color + ';"><span class="chip-lbl">' + escapeHtml(label) + '</span><span class="chip-val">' + n + '</span></span>';
+      }
+
+      function renderLegend() {
+        var el = document.getElementById('legend-strip');
+        var items = TIER_COLORS.slice().reverse().map(function (t) {
+          return '<span class="legend-item"><span class="grade-pill" style="min-width:44px;height:20px;font-size:11px;border-color:' + t.color + ';">' + t.label + '</span></span>';
+        }).join('');
+        el.innerHTML = '<span class="legend-title">20-80 테두리 기준</span>' + items;
+      }
+
+      function getAllSeasons() {
+        var set = {};
+        state.players.forEach(function (p) {
+          p.seasons.forEach(function (s) { set[s.year] = true; });
+        });
+        return Object.keys(set).map(Number).sort(function (a, b) { return b - a; });
+      }
+
+      function getSeasonForPlayer(p) {
+        if (state.seasonFilter === 'latest') return p.seasons[0];
+        var yr = Number(state.seasonFilter);
+        return p.seasons.find(function (s) { return s.year === yr; }) || null;
+      }
+
+      function getAllPitchesInUse() {
+        var extra = {};
+        state.players.forEach(function (p) {
+          if (p.type !== 'pitcher') return;
+          p.seasons.forEach(function (s) {
+            Object.keys(s.pitches || {}).forEach(function (k) {
+              var nk = normalizePitchName(k);
+              if (CANONICAL_PITCH_ORDER.indexOf(nk) === -1) extra[nk] = true;
+            });
+          });
+        });
+        var extraSorted = Object.keys(extra).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+        return CANONICAL_PITCH_ORDER.concat(extraSorted);
+      }
+
+      function populateDropdowns() {
+        var teamHtml = '<option value="전체">구단: 전체</option>' +
+          KBO_TEAMS.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+        document.getElementById('filter-team').innerHTML = teamHtml;
+        document.getElementById('filter-team').value = state.teamFilter;
+
+        var formTeamHtml = KBO_TEAMS.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+        document.getElementById('f-team').innerHTML = formTeamHtml;
+        document.getElementById('b-team').innerHTML = formTeamHtml;
+
+        var gradeOpts = GRADE_STEPS.map(function (g) { return '<option value="' + g + '">' + g + '</option>'; }).join('');
+        ['f-contact', 'f-eye', 'f-power', 'f-speed', 'f-command'].forEach(function (id) {
+          var sel = document.getElementById(id);
+          if (sel) { sel.innerHTML = gradeOpts; sel.value = '50'; }
+        });
+      }
+
+      function renderSeasonFilter() {
+        var seasons = getAllSeasons();
+        var latest = seasons.length ? seasons[0] : 2026;
+        document.getElementById('hdr-season-badge').textContent = String(latest);
+        var sel = document.getElementById('filter-season');
+        var opts = '<option value="latest">최신 시즌 (' + latest + ')</option>' +
+          seasons.map(function (yr) { return '<option value="' + yr + '">' + yr + ' 시즌</option>'; }).join('');
+        sel.innerHTML = opts;
+        if (state.seasonFilter !== 'latest' && seasons.indexOf(Number(state.seasonFilter)) === -1) {
+          state.seasonFilter = 'latest';
+        }
+        sel.value = String(state.seasonFilter);
+      }
+
+      function renderFilterChips() {
+        var row = document.getElementById('filter-row-chips');
+        if (state.activeTab === 'hitter') {
+          var cornerOn = state.posFilter === 'LF' || state.posFilter === 'RF';
+          row.innerHTML = HITTER_POS_FILTER.map(function (pos) {
+            var active = state.posFilter === pos || (cornerOn && (pos === 'LF' || pos === 'RF'));
+            return '<button type="button" class="chip-btn' + (active ? ' active' : '') + '" data-chip-pos="' + pos + '">' + pos + '</button>';
+          }).join('') + (cornerOn ? '<span class="corner-tag">코너 외야 통합 (LF·RF)</span>' : '');
+        } else {
+          var list = ['전체'].concat(CANONICAL_PITCH_ORDER);
+          row.innerHTML = list.map(function (pk) {
+            var active = state.pitchFilter === pk;
+            return '<button type="button" class="chip-btn' + (active ? ' active' : '') + '" data-chip-pitch="' + pk + '">' + pk + '</button>';
+          }).join('');
+        }
+      }
+
+      function sortArrow(key) {
+        if (state.sortKey !== key) return ' <span style="color:#D0D5DD;">↕</span>';
+        return state.sortDir === 'asc' ? ' <span style="color:#18181B;">▲</span>' : ' <span style="color:#18181B;">▼</span>';
+      }
+
+      function renderAll() {
+        updateModeUI();
+        renderSeasonFilter();
+
+        var hCnt = state.players.filter(function (p) { return p.type === 'hitter'; }).length;
+        var pCnt = state.players.filter(function (p) { return p.type === 'pitcher'; }).length;
+        document.getElementById('cnt-hitter').textContent = hCnt;
+        document.getElementById('cnt-pitcher').textContent = pCnt;
+
+        document.getElementById('tab-hitter').classList.toggle('active', state.activeTab === 'hitter');
+        document.getElementById('tab-pitcher').classList.toggle('active', state.activeTab === 'pitcher');
+        document.getElementById('tab-hitter').setAttribute('aria-selected', state.activeTab === 'hitter' ? 'true' : 'false');
+        document.getElementById('tab-pitcher').setAttribute('aria-selected', state.activeTab === 'pitcher' ? 'true' : 'false');
+
+        document.getElementById('pitcher-view-toggle').classList.toggle('hidden', state.activeTab !== 'pitcher');
+        document.getElementById('view-compact').classList.toggle('active', state.pitcherView === 'compact');
+        document.getElementById('view-matrix').classList.toggle('active', state.pitcherView === 'matrix');
+
+        document.getElementById('compare-count').textContent = state.compareIds.length;
+        document.getElementById('btn-compare').disabled = state.compareIds.length < 2;
+
+        document.getElementById('btn-search-clear').classList.toggle('hidden', !state.searchQuery);
+        var hasFilter = state.teamFilter !== '전체' || state.searchQuery.trim() !== '' ||
+          (state.activeTab === 'hitter' ? state.posFilter !== '전체' : state.pitchFilter !== '전체');
+        document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasFilter);
+
+        var cornerOn = state.activeTab === 'hitter' && (state.posFilter === 'LF' || state.posFilter === 'RF');
+        document.getElementById('corner-of-note').classList.toggle('hidden', !cornerOn);
+
+        renderFilterChips();
+
+        if (state.activeTab === 'hitter') {
+          renderHitterTable(cornerOn);
+        } else {
+          renderPitcherTable();
+        }
+      }
+
+      function renderHitterTable(cornerOn) {
+        var q = state.searchQuery.trim().toLowerCase();
+        var rows = [];
+        state.players.forEach(function (p) {
+          if (p.type !== 'hitter') return;
+          var s = getSeasonForPlayer(p);
+          if (!s) return;
+          var team = s.team || p.team;
+          if (state.teamFilter !== '전체' && team !== state.teamFilter) return;
+          if (q && (p.name.toLowerCase().indexOf(q) === -1 && team.toLowerCase().indexOf(q) === -1)) return;
+          var defEntries = sortDefenseEntries(s.defense);
+          if (state.posFilter !== '전체') {
+            var matchPos = cornerOn
+              ? (s.defense && (s.defense.LF != null || s.defense.RF != null))
+              : (s.defense && s.defense[state.posFilter] != null);
+            if (!matchPos) return;
+          }
+          rows.push({ p: p, s: s, team: team, defEntries: defEntries });
+        });
+
+        var dir = state.sortDir === 'asc' ? 1 : -1;
+        rows.sort(function (a, b) {
+          if (state.sortKey === 'name') return a.p.name.localeCompare(b.p.name, 'ko') * dir;
+          if (state.sortKey === 'team') return a.team.localeCompare(b.team, 'ko') * dir;
+          if (['contact', 'eye', 'power', 'speed'].indexOf(state.sortKey) !== -1) {
+            return ((a.s[state.sortKey] || 0) - (b.s[state.sortKey] || 0)) * dir;
+          }
+          return a.p.name.localeCompare(b.p.name, 'ko') * dir;
+        });
+
+        document.getElementById('visible-count').textContent = rows.length;
+        document.getElementById('table-head').innerHTML =
+          '<tr>' +
+          '<th class="center" style="width:44px;">비교</th>' +
+          '<th class="sticky-col sortable" data-sort="name">선수' + sortArrow('name') + '</th>' +
+          '<th class="sortable" data-sort="team">구단' + sortArrow('team') + '</th>' +
+          '<th class="center sortable" data-sort="contact">컨택' + sortArrow('contact') + '</th>' +
+          '<th class="center sortable" data-sort="eye">선구' + sortArrow('eye') + '</th>' +
+          '<th class="center sortable" data-sort="power">파워' + sortArrow('power') + '</th>' +
+          '<th class="center sortable" data-sort="speed">주루' + sortArrow('speed') + '</th>' +
+          '<th>수비</th>' +
+          (state.canEdit ? '<th class="center" style="width:62px;">관리</th>' : '') +
+          '</tr>';
+
+        var emptyBox = document.getElementById('empty-box');
+        var tbody = document.getElementById('table-body');
+        if (!rows.length) {
+          tbody.innerHTML = '';
+          emptyBox.classList.remove('hidden');
+          return;
+        }
+        emptyBox.classList.add('hidden');
+
+        tbody.innerHTML = rows.map(function (r) {
+          var checked = state.compareIds.indexOf(r.p.id) !== -1;
+          var defHtml = r.defEntries.length
+            ? r.defEntries.map(function (pair) {
+                var hl = state.posFilter === pair[0] || (cornerOn && (pair[0] === 'LF' || pair[0] === 'RF'));
+                return inlineChip(pair[0], pair[1], hl);
+              }).join('')
+            : '<span style="color:#D0D5DD;">—</span>';
+          var yrChip = r.p.seasons.length > 1 ? '<span class="season-chip">' + r.p.seasons.length + '시즌</span>' : '';
+          var editTd = state.canEdit
+            ? '<td class="center nowrap" data-stop="1"><button type="button" class="btn btn-xs" data-edit-id="' + escapeHtml(r.p.id) + '" data-edit-yr="' + r.s.year + '">수정</button></td>'
+            : '';
+          return '<tr data-open-id="' + escapeHtml(r.p.id) + '" data-open-yr="' + r.s.year + '">' +
+            '<td class="center" data-stop="1"><input type="checkbox" class="check-cmp" data-cmp-id="' + escapeHtml(r.p.id) + '"' + (checked ? ' checked' : '') + ' aria-label="' + escapeHtml(r.p.name) + ' 비교"></td>' +
+            '<td class="sticky-col nowrap"><span class="player-name">' + escapeHtml(r.p.name) + '</span>' + yrChip + '</td>' +
+            '<td class="nowrap"><span class="team-chip">' + escapeHtml(r.team) + '</span></td>' +
+            '<td class="center nowrap">' + gradePill(r.s.contact) + '</td>' +
+            '<td class="center nowrap">' + gradePill(r.s.eye) + '</td>' +
+            '<td class="center nowrap">' + gradePill(r.s.power) + '</td>' +
+            '<td class="center nowrap">' + gradePill(r.s.speed) + '</td>' +
+            '<td><div class="chip-wrap-row">' + defHtml + '</div></td>' +
+            editTd +
+            '</tr>';
+        }).join('');
+      }
+
+      function renderPitcherTable() {
+        var allPitches = getAllPitchesInUse();
+        var q = state.searchQuery.trim().toLowerCase();
+        var rows = [];
+        state.players.forEach(function (p) {
+          if (p.type !== 'pitcher') return;
+          var s = getSeasonForPlayer(p);
+          if (!s) return;
+          var team = s.team || p.team;
+          if (state.teamFilter !== '전체' && team !== state.teamFilter) return;
+          if (q && (p.name.toLowerCase().indexOf(q) === -1 && team.toLowerCase().indexOf(q) === -1)) return;
+          if (state.pitchFilter !== '전체' && (!s.pitches || s.pitches[state.pitchFilter] == null)) return;
+          rows.push({ p: p, s: s, team: team });
+        });
+
+        var dir = state.sortDir === 'asc' ? 1 : -1;
+        rows.sort(function (a, b) {
+          if (state.sortKey === 'name') return a.p.name.localeCompare(b.p.name, 'ko') * dir;
+          if (state.sortKey === 'team') return a.team.localeCompare(b.team, 'ko') * dir;
+          if (state.sortKey === 'command') return ((a.s.command || 0) - (b.s.command || 0)) * dir;
+          if (state.sortKey.indexOf('pitch:') === 0) {
+            var pk = state.sortKey.slice(6);
+            return ((a.s.pitches[pk] || 0) - (b.s.pitches[pk] || 0)) * dir;
+          }
+          return a.p.name.localeCompare(b.p.name, 'ko') * dir;
+        });
+
+        document.getElementById('visible-count').textContent = rows.length;
+        var editTh = state.canEdit ? '<th class="center" style="width:62px;">관리</th>' : '';
+
+        if (state.pitcherView === 'matrix') {
+          document.getElementById('table-head').innerHTML =
+            '<tr>' +
+            '<th class="center" style="width:44px;">비교</th>' +
+            '<th class="sticky-col sortable" data-sort="name">선수' + sortArrow('name') + '</th>' +
+            '<th class="sortable" data-sort="team">구단' + sortArrow('team') + '</th>' +
+            allPitches.map(function (pk) {
+              var hl = state.pitchFilter === pk ? ' hl-col' : '';
+              return '<th class="center sortable' + hl + '" data-sort="pitch:' + escapeHtml(pk) + '">' + escapeHtml(pk) + sortArrow('pitch:' + pk) + '</th>';
+            }).join('') +
+            '<th class="center sortable border-l" data-sort="command">제구' + sortArrow('command') + '</th>' +
+            editTh +
+            '</tr>';
+        } else {
+          document.getElementById('table-head').innerHTML =
+            '<tr>' +
+            '<th class="center" style="width:44px;">비교</th>' +
+            '<th class="sticky-col sortable" data-sort="name">선수' + sortArrow('name') + '</th>' +
+            '<th class="sortable" data-sort="team">구단' + sortArrow('team') + '</th>' +
+            '<th>보유 구종</th>' +
+            '<th class="center sortable border-l" data-sort="command">제구' + sortArrow('command') + '</th>' +
+            editTh +
+            '</tr>';
+        }
+
+        var emptyBox = document.getElementById('empty-box');
+        var tbody = document.getElementById('table-body');
+        if (!rows.length) {
+          tbody.innerHTML = '';
+          emptyBox.classList.remove('hidden');
+          return;
+        }
+        emptyBox.classList.add('hidden');
+
+        tbody.innerHTML = rows.map(function (r) {
+          var checked = state.compareIds.indexOf(r.p.id) !== -1;
+          var yrChip = r.p.seasons.length > 1 ? '<span class="season-chip">' + r.p.seasons.length + '시즌</span>' : '';
+          var editTd = state.canEdit
+            ? '<td class="center nowrap" data-stop="1"><button type="button" class="btn btn-xs" data-edit-id="' + escapeHtml(r.p.id) + '" data-edit-yr="' + r.s.year + '">수정</button></td>'
+            : '';
+          if (state.pitcherView === 'matrix') {
+            return '<tr data-open-id="' + escapeHtml(r.p.id) + '" data-open-yr="' + r.s.year + '">' +
+              '<td class="center" data-stop="1"><input type="checkbox" class="check-cmp" data-cmp-id="' + escapeHtml(r.p.id) + '"' + (checked ? ' checked' : '') + ' aria-label="' + escapeHtml(r.p.name) + ' 비교"></td>' +
+              '<td class="sticky-col nowrap"><span class="player-name">' + escapeHtml(r.p.name) + '</span>' + yrChip + '</td>' +
+              '<td class="nowrap"><span class="team-chip">' + escapeHtml(r.team) + '</span></td>' +
+              allPitches.map(function (pk) {
+                var val = r.s.pitches ? r.s.pitches[pk] : null;
+                var hl = state.pitchFilter === pk ? ' hl-col' : '';
+                return '<td class="center nowrap' + hl + '">' + (val != null ? gradePill(val) : '<span style="color:#D0D5DD;">—</span>') + '</td>';
+              }).join('') +
+              '<td class="center nowrap border-l">' + gradePill(r.s.command) + '</td>' +
+              editTd +
+              '</tr>';
+          }
+          var pChips = sortPitchEntries(r.s.pitches).map(function (pair) {
+            return inlineChip(pair[0], pair[1], state.pitchFilter === pair[0]);
+          }).join('');
+          return '<tr data-open-id="' + escapeHtml(r.p.id) + '" data-open-yr="' + r.s.year + '">' +
+            '<td class="center" data-stop="1"><input type="checkbox" class="check-cmp" data-cmp-id="' + escapeHtml(r.p.id) + '"' + (checked ? ' checked' : '') + ' aria-label="' + escapeHtml(r.p.name) + ' 비교"></td>' +
+            '<td class="sticky-col nowrap"><span class="player-name">' + escapeHtml(r.p.name) + '</span>' + yrChip + '</td>' +
+            '<td class="nowrap"><span class="team-chip">' + escapeHtml(r.team) + '</span></td>' +
+            '<td><div class="chip-wrap-row">' + pChips + '</div></td>' +
+            '<td class="center nowrap border-l">' + gradePill(r.s.command) + '</td>' +
+            editTd +
+            '</tr>';
+        }).join('');
+      }
+
+      /* ======================================================================
+         8. SVG CHARTS (Outlined 7-Tier Markers)
+         ====================================================================== */
+      function buildRadarSvg(labels, datasets, size) {
+        size = size || 240;
+        var cx = size / 2;
+        var cy = size / 2;
+        var maxR = size * 0.34;
+        var count = labels.length;
+        if (count < 3) {
+          return '<div class="hint-text" style="text-align:center;padding:30px 0;">레이더 차트는 3개 이상의 항목이 필요합니다.</div>';
+        }
+        var angleFor = function (i) { return (Math.PI * 2 * i) / count - Math.PI / 2; };
+        var radFor = function (v) { return ((Math.max(20, Math.min(80, v)) - 10) / 70) * maxR; };
+        var poly = function (vals) {
+          return vals.map(function (v, i) {
+            var a = angleFor(i), r = radFor(v);
+            return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1);
+          }).join(' ');
+        };
+        var rings = [20, 40, 50, 60, 80].map(function (v) {
+          var isAvg = v === 50;
+          return '<polygon points="' + poly(Array(count).fill(v)) + '" fill="none" stroke="' + (isAvg ? '#98A2B3' : '#EAECF0') + '" stroke-width="' + (isAvg ? '1.2' : '1') + '"' + (isAvg ? ' stroke-dasharray="3 3"' : '') + ' />';
+        }).join('');
+        var axes = labels.map(function (lbl, i) {
+          var a = angleFor(i);
+          var x2 = cx + maxR * Math.cos(a), y2 = cy + maxR * Math.sin(a);
+          var lx = cx + (maxR + 20) * Math.cos(a), ly = cy + (maxR + 20) * Math.sin(a);
+          return '<line x1="' + cx + '" y1="' + cy + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#EAECF0" />' +
+            '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="600" fill="#475467">' + escapeHtml(lbl) + '</text>';
+        }).join('');
+        var dataSvg = datasets.map(function (ds) {
+          var dots = ds.values.map(function (v, i) {
+            var a = angleFor(i), r = radFor(v);
+            var strokeCol = ds.useTierDots ? getTierColor(v) : ds.stroke;
+            return '<circle cx="' + (cx + r * Math.cos(a)).toFixed(1) + '" cy="' + (cy + r * Math.sin(a)).toFixed(1) + '" r="4" fill="#FFFFFF" stroke="' + strokeCol + '" stroke-width="1.6" />';
+          }).join('');
+          return '<polygon points="' + poly(ds.values) + '" fill="' + ds.fill + '" stroke="' + ds.stroke + '" stroke-width="1.8" />' + dots;
+        }).join('');
+        return '<svg viewBox="0 0 ' + size + ' ' + size + '" style="width:100%;max-width:' + size + 'px;margin:0 auto;display:block;">' + rings + axes + dataSvg + '</svg>';
+      }
+
+      function buildTrendSvg(player) {
+        var asc = player.seasons.slice().sort(function (a, b) { return a.year - b.year; });
+        if (asc.length < 2) return '';
+        var w = 520, h = 160, padL = 32, padR = 16, padT = 16, padB = 26;
+        var pw = w - padL - padR, ph = h - padT - padB;
+        var xFor = function (i) { return padL + (i / (asc.length - 1)) * pw; };
+        var yFor = function (v) { return padT + ((80 - v) / 60) * ph; };
+
+        var series = player.type === 'hitter'
+          ? [
+              { label: '컨택', color: '#2E5BE3', get: function (s) { return s.contact; } },
+              { label: '선구', color: '#2FA6DD', get: function (s) { return s.eye; } },
+              { label: '파워', color: '#E04352', get: function (s) { return s.power; } },
+              { label: '주루', color: '#65B438', get: function (s) { return s.speed; } }
+            ]
+          : [
+              { label: '제구', color: '#7E4BD8', get: function (s) { return s.command; } },
+              { label: '포심', color: '#2E5BE3', get: function (s) { return s.pitches['포심']; } }
+            ];
+
+        var grid = [20, 40, 50, 60, 80].map(function (v) {
+          var y = yFor(v).toFixed(1);
+          return '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="' + (v === 50 ? '#98A2B3' : '#EAECF0') + '"' + (v === 50 ? ' stroke-dasharray="3 3"' : '') + ' />' +
+            '<text x="' + (padL - 6) + '" y="' + y + '" text-anchor="end" dominant-baseline="central" font-size="10" fill="#667085">' + v + '</text>';
+        }).join('');
+        var xLabels = asc.map(function (s, i) {
+          return '<text x="' + xFor(i).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475467">' + s.year + '</text>';
+        }).join('');
+        var lines = series.map(function (sr) {
+          var pts = [];
+          var circles = [];
+          asc.forEach(function (s, i) {
+            var v = sr.get(s);
+            if (v == null) return;
+            var x = xFor(i).toFixed(1), y = yFor(v).toFixed(1);
+            pts.push(x + ',' + y);
+            circles.push('<circle cx="' + x + '" cy="' + y + '" r="3.6" fill="#FFFFFF" stroke="' + getTierColor(v) + '" stroke-width="1.6" />');
+          });
+          if (!pts.length) return '';
+          return '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + sr.color + '" stroke-width="1.8" />' + circles.join('');
+        }).join('');
+        var legend = series.map(function (sr) {
+          return '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#475467;"><span style="width:10px;height:2.5px;background:' + sr.color + ';border-radius:2px;"></span>' + sr.label + '</span>';
+        }).join('');
+        return '<div class="subcard"><div class="subcard-title"><span>시즌별 추이</span><div style="display:flex;gap:8px;flex-wrap:wrap;">' + legend + '</div></div>' +
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;display:block;">' + grid + xLabels + lines + '</svg></div>';
+      }
+
+      /* ======================================================================
+         9. PLAYER DETAIL DRAWER
+         ====================================================================== */
+      function openDrawer(playerId, year) {
+        var p = state.players.find(function (x) { return x.id === playerId; });
+        if (!p) return;
+        state.drawerPlayerId = p.id;
+        state.drawerYear = year || p.seasons[0].year;
+        renderDrawer();
+        document.getElementById('drawer-overlay').classList.remove('hidden');
+      }
+
+      function closeDrawer() {
+        document.getElementById('drawer-overlay').classList.add('hidden');
+        state.drawerPlayerId = null;
+      }
+
+      function deltaHtml(cur, prev) {
+        if (cur == null || prev == null || cur === prev) return '';
+        var diff = cur - prev;
+        return diff > 0
+          ? '<span class="delta-up">+' + diff + ' ▲</span>'
+          : '<span class="delta-dn">' + diff + ' ▼</span>';
+      }
+
+      function renderDrawer() {
+        var p = state.players.find(function (x) { return x.id === state.drawerPlayerId; });
+        if (!p) return;
+        var cur = p.seasons.find(function (s) { return s.year === state.drawerYear; }) || p.seasons[0];
+        state.drawerYear = cur.year;
+
+        document.getElementById('drw-name').textContent = p.name;
+        document.getElementById('drw-type-badge').textContent = p.type === 'hitter' ? '타자' : '투수';
+        document.getElementById('drw-team-badge').textContent = cur.team || p.team;
+        document.getElementById('drw-season-cnt').textContent = p.seasons.length + '개 시즌 누적';
+
+        document.getElementById('drw-season-pills').innerHTML = p.seasons.map(function (s) {
+          var active = s.year === cur.year;
+          return '<button type="button" class="chip-btn tabular' + (active ? ' active' : '') + '" data-drw-year="' + s.year + '">' + s.year + '</button>';
+        }).join('');
+
+        var delSeasonBtn = document.getElementById('drw-btn-del-season');
+        delSeasonBtn.classList.toggle('hidden', !(state.canEdit && p.seasons.length > 1));
+
+        var labels = [], vals = [], gaugeItems = [];
+        if (p.type === 'hitter') {
+          labels = ['컨택', '선구', '파워', '주루'];
+          vals = [cur.contact, cur.eye, cur.power, cur.speed];
+          gaugeItems = [
+            ['컨택', cur.contact], ['선구', cur.eye], ['파워', cur.power], ['주루', cur.speed]
+          ].concat(sortDefenseEntries(cur.defense));
+        } else {
+          var pEntries = sortPitchEntries(cur.pitches);
+          labels = pEntries.map(function (e) { return e[0]; }).concat(['제구']);
+          vals = pEntries.map(function (e) { return e[1]; }).concat([cur.command]);
+          gaugeItems = pEntries.concat([['제구', cur.command]]);
+        }
+
+        var radarSvg = buildRadarSvg(labels, [{
+          values: vals,
+          stroke: '#344054',
+          fill: 'rgba(52, 64, 84, 0.08)',
+          useTierDots: true
+        }], 250);
+
+        var barsHtml = gaugeItems.map(function (item) {
+          var pct = Math.max(0, Math.min(100, ((item[1] - 20) / 60) * 100));
+          var col = getTierColor(item[1]);
+          return '<div class="gauge-row">' +
+            '<div class="gauge-head"><span style="font-weight:600;color:#344054;">' + escapeHtml(item[0]) + '</span><span class="tabular" style="font-weight:700;">' + item[1] + '</span></div>' +
+            '<div class="gauge-track"><div class="gauge-mid"></div><div class="gauge-marker" style="left:' + pct.toFixed(1) + '%;border-color:' + col + ';"></div></div>' +
+            '</div>';
+        }).join('');
+
+        // Cumulative History Table
+        var histHtml = '';
+        if (p.type === 'hitter') {
+          histHtml = '<table class="data-table"><thead><tr><th>시즌</th><th>구단</th><th class="center">컨택</th><th class="center">선구</th><th class="center">파워</th><th class="center">주루</th><th>수비</th></tr></thead><tbody>' +
+            p.seasons.map(function (s, idx) {
+              var prev = p.seasons[idx + 1] || null;
+              var defHtml = sortDefenseEntries(s.defense).map(function (pair) { return inlineChip(pair[0], pair[1], false); }).join('');
+              return '<tr>' +
+                '<td class="tabular" style="font-weight:700;">' + s.year + '</td>' +
+                '<td><span class="team-chip">' + escapeHtml(s.team || p.team) + '</span></td>' +
+                '<td class="center nowrap">' + gradePill(s.contact) + (prev ? deltaHtml(s.contact, prev.contact) : '') + '</td>' +
+                '<td class="center nowrap">' + gradePill(s.eye) + (prev ? deltaHtml(s.eye, prev.eye) : '') + '</td>' +
+                '<td class="center nowrap">' + gradePill(s.power) + (prev ? deltaHtml(s.power, prev.power) : '') + '</td>' +
+                '<td class="center nowrap">' + gradePill(s.speed) + (prev ? deltaHtml(s.speed, prev.speed) : '') + '</td>' +
+                '<td><div class="chip-wrap-row">' + defHtml + '</div></td>' +
+                '</tr>';
+            }).join('') + '</tbody></table>';
+        } else {
+          histHtml = '<table class="data-table"><thead><tr><th>시즌</th><th>구단</th><th>구종</th><th class="center">제구</th></tr></thead><tbody>' +
+            p.seasons.map(function (s, idx) {
+              var prev = p.seasons[idx + 1] || null;
+              var pHtml = sortPitchEntries(s.pitches).map(function (pair) { return inlineChip(pair[0], pair[1], false); }).join('');
+              return '<tr>' +
+                '<td class="tabular" style="font-weight:700;">' + s.year + '</td>' +
+                '<td><span class="team-chip">' + escapeHtml(s.team || p.team) + '</span></td>' +
+                '<td><div class="chip-wrap-row">' + pHtml + '</div></td>' +
+                '<td class="center nowrap">' + gradePill(s.command) + (prev ? deltaHtml(s.command, prev.command) : '') + '</td>' +
+                '</tr>';
+            }).join('') + '</tbody></table>';
+        }
+
+        var memoHtml = state.canEdit
+          ? '<div class="field"><div style="display:flex;align-items:center;justify-content:space-between;"><label for="drw-memo" style="margin:0;">스카우팅 메모 (자동 저장)</label><span id="drw-memo-state" class="hint-text"></span></div><textarea id="drw-memo" class="textarea" rows="3" placeholder="이 선수에 대한 개인 메모를 입력하세요.">' + escapeHtml(p.memo || '') + '</textarea></div>'
+          : '<div class="subcard"><div class="subcard-title">스카우팅 메모</div><div style="font-size:12.5px;color:#344054;white-space:pre-wrap;">' + (p.memo ? escapeHtml(p.memo) : '<span style="color:var(--muted);">등록된 메모가 없습니다.</span>') + '</div></div>';
+
+        document.getElementById('drw-body').innerHTML =
+          '<div class="grid-2">' +
+          '<div class="subcard"><div class="subcard-title">' + cur.year + ' 시즌 레이더</div>' + radarSvg + '</div>' +
+          '<div class="subcard"><div class="subcard-title"><span>' + cur.year + ' 시즌 게이지</span><span class="hint-text">점선: 50</span></div><div style="display:flex;flex-direction:column;gap:9px;">' + barsHtml + '</div></div>' +
+          '</div>' +
+          buildTrendSvg(p) +
+          '<div class="subcard" style="padding:0;overflow:hidden;"><div class="subcard-title" style="padding:12px 14px 8px;margin:0;">누적 시즌 기록</div><div class="table-scroll">' + histHtml + '</div></div>' +
+          memoHtml;
+
+        var memoEl = document.getElementById('drw-memo');
+        if (memoEl) {
+          var memoTimer = null;
+          memoEl.addEventListener('input', function () {
+            p.memo = memoEl.value;
+            var st = document.getElementById('drw-memo-state');
+            if (st) st.textContent = '저장 중...';
+            clearTimeout(memoTimer);
+            memoTimer = setTimeout(async function () {
+              await savePlayer(p);
+              if (st) st.textContent = '저장됨';
+            }, 450);
+          });
+        }
+      }
+
+      /* ======================================================================
+         10. COMPARISON MODAL
+         ====================================================================== */
+      function openCompareModal() {
+        var list = state.compareIds.map(function (id) {
+          return state.players.find(function (p) { return p.id === id; });
+        }).filter(Boolean);
+        if (list.length < 2) {
+          showToast('비교할 선수를 2명 이상 선택해 주세요.');
+          return;
+        }
+        var palette = ['#2E5BE3', '#65B438', '#E59819'];
+        var fills = ['rgba(46,91,227,0.10)', 'rgba(101,180,56,0.10)', 'rgba(229,152,25,0.10)'];
+        var isHitter = list[0].type === 'hitter';
+
+        var labels = [];
+        var datasets = [];
+        var rowsHtml = '';
+
+        if (isHitter) {
+          labels = ['컨택', '선구', '파워', '주루'];
+          datasets = list.map(function (p, i) {
+            var s = p.seasons[0];
+            return { values: [s.contact, s.eye, s.power, s.speed], stroke: palette[i], fill: fills[i], useTierDots: false };
+          });
+          rowsHtml = [['컨택', 'contact'], ['선구', 'eye'], ['파워', 'power'], ['주루', 'speed']].map(function (pair) {
+            return '<tr><td style="font-weight:600;">' + pair[0] + '</td>' + list.map(function (p) {
+              return '<td class="center">' + gradePill(p.seasons[0][pair[1]]) + '</td>';
+            }).join('') + '</tr>';
+          }).join('');
+          rowsHtml += '<tr><td style="font-weight:600;">수비</td>' + list.map(function (p) {
+            var d = sortDefenseEntries(p.seasons[0].defense).map(function (e) { return inlineChip(e[0], e[1], false); }).join('');
+            return '<td><div class="chip-wrap-row">' + (d || '—') + '</div></td>';
+          }).join('') + '</tr>';
+        } else {
+          var pitchSet = {};
+          list.forEach(function (p) {
+            Object.keys(p.seasons[0].pitches || {}).forEach(function (k) { pitchSet[normalizePitchName(k)] = true; });
+          });
+          var pKeys = CANONICAL_PITCH_ORDER.filter(function (k) { return pitchSet[k]; }).concat(
+            Object.keys(pitchSet).filter(function (k) { return CANONICAL_PITCH_ORDER.indexOf(k) === -1; }).sort()
+          );
+          labels = pKeys.concat(['제구']);
+          datasets = list.map(function (p, i) {
+            var s = p.seasons[0];
+            return {
+              values: pKeys.map(function (k) { return s.pitches[k] || 20; }).concat([s.command]),
+              stroke: palette[i],
+              fill: fills[i],
+              useTierDots: false
+            };
+          });
+          rowsHtml = pKeys.map(function (pk) {
+            return '<tr><td style="font-weight:600;">' + escapeHtml(pk) + '</td>' + list.map(function (p) {
+              var v = p.seasons[0].pitches[pk];
+              return '<td class="center">' + (v != null ? gradePill(v) : '<span style="color:#D0D5DD;">—</span>') + '</td>';
+            }).join('') + '</tr>';
+          }).join('');
+          rowsHtml += '<tr><td style="font-weight:700;">제구</td>' + list.map(function (p) {
+            return '<td class="center">' + gradePill(p.seasons[0].command) + '</td>';
+          }).join('') + '</tr>';
+        }
+
+        var legendHtml = list.map(function (p, i) {
+          return '<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:700;">' +
+            '<span style="width:10px;height:10px;border-radius:999px;background:' + palette[i] + ';"></span>' + escapeHtml(p.name) + ' (' + escapeHtml(p.seasons[0].team || p.team) + ')</span>';
+        }).join('');
+
+        document.getElementById('compare-body').innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">' + legendHtml + '</div>' +
+          '<div class="grid-2" style="align-items:center;">' +
+          '<div>' + buildRadarSvg(labels, datasets, 290) + '</div>' +
+          '<div class="subcard" style="padding:0;overflow:hidden;"><div class="table-scroll"><table class="data-table"><thead><tr><th>항목</th>' +
+          list.map(function (p, i) { return '<th class="center" style="color:' + palette[i] + ';">' + escapeHtml(p.name) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div></div></div>';
+
+        document.getElementById('compare-overlay').classList.remove('hidden');
+      }
+
+      /* ======================================================================
+         11. ADD / EDIT MODAL & SMART BULK PARSER
+         ====================================================================== */
+      function addDefRow(pos, score) {
+        var wrap = document.getElementById('f-def-rows');
+        var div = document.createElement('div');
+        div.className = 'dyn-row';
+        var posOpts = HITTER_POS_EDIT.map(function (p) { return '<option value="' + p + '"' + (p === pos ? ' selected' : '') + '>' + p + '</option>'; }).join('');
+        var gOpts = GRADE_STEPS.map(function (g) { return '<option value="' + g + '"' + (Number(g) === Number(score || 50) ? ' selected' : '') + '>' + g + '</option>'; }).join('');
+        div.innerHTML =
+          '<select class="select def-pos" style="flex:1;">' + posOpts + '</select>' +
+          '<select class="select tabular def-score" style="width:90px;">' + gOpts + '</select>' +
+          '<button type="button" class="btn btn-sm btn-ghost" data-remove-row="1">✕</button>';
+        wrap.appendChild(div);
+      }
+
+      function addPitchRow(name, score) {
+        var wrap = document.getElementById('f-pitch-rows');
+        var div = document.createElement('div');
+        div.className = 'dyn-row';
+        var norm = normalizePitchName(name || '포심');
+        var gOpts = GRADE_STEPS.map(function (g) { return '<option value="' + g + '"' + (Number(g) === Number(score || 50) ? ' selected' : '') + '>' + g + '</option>'; }).join('');
+        div.innerHTML =
+          '<input class="input pitch-name" type="text" list="pitch-datalist" value="' + escapeHtml(norm) + '" placeholder="구종 (예: 포심)" style="flex:1;" />' +
+          '<select class="select tabular pitch-score" style="width:90px;">' + gOpts + '</select>' +
+          '<button type="button" class="btn btn-sm btn-ghost" data-remove-row="1">✕</button>';
+        wrap.appendChild(div);
+      }
+
+      function ensurePitchDatalist() {
+        if (document.getElementById('pitch-datalist')) return;
+        var dl = document.createElement('datalist');
+        dl.id = 'pitch-datalist';
+        dl.innerHTML = CANONICAL_PITCH_ORDER.map(function (p) { return '<option value="' + p + '">'; }).join('');
+        document.body.appendChild(dl);
+      }
+
+      function toggleAddFormType(type) {
+        document.getElementById('f-hitter-fields').classList.toggle('hidden', type !== 'hitter');
+        document.getElementById('f-pitcher-fields').classList.toggle('hidden', type !== 'pitcher');
+      }
+
+      function openAddModal(editPlayer, editYear) {
+        ensurePitchDatalist();
+        document.getElementById('form-single-error').classList.add('hidden');
+        document.getElementById('add-tab-single').classList.add('active');
+        document.getElementById('add-tab-bulk').classList.remove('active');
+        document.getElementById('form-single').classList.remove('hidden');
+        document.getElementById('panel-bulk').classList.add('hidden');
+
+        var defWrap = document.getElementById('f-def-rows');
+        var pitchWrap = document.getElementById('f-pitch-rows');
+        defWrap.innerHTML = '';
+        pitchWrap.innerHTML = '';
+
+        if (editPlayer) {
+          var s = editPlayer.seasons.find(function (x) { return x.year === Number(editYear); }) || editPlayer.seasons[0];
+          document.getElementById('add-modal-title').textContent = editPlayer.name + ' 수정 (' + s.year + ')';
+          document.getElementById('f-edit-id').value = editPlayer.id;
+          document.getElementById('f-orig-year').value = String(s.year);
+          document.getElementById('f-type').value = editPlayer.type;
+          document.getElementById('f-type').disabled = true;
+          document.getElementById('f-name').value = editPlayer.name;
+          document.getElementById('f-year').value = String(s.year);
+          document.getElementById('f-team').value = s.team || editPlayer.team;
+          document.getElementById('f-memo').value = editPlayer.memo || '';
+          toggleAddFormType(editPlayer.type);
+          if (editPlayer.type === 'hitter') {
+            document.getElementById('f-contact').value = String(s.contact);
+            document.getElementById('f-eye').value = String(s.eye);
+            document.getElementById('f-power').value = String(s.power);
+            document.getElementById('f-speed').value = String(s.speed);
+            var defs = sortDefenseEntries(s.defense);
+            if (defs.length) defs.forEach(function (d) { addDefRow(d[0], d[1]); });
+            else addDefRow('CF', 50);
+          } else {
+            document.getElementById('f-command').value = String(s.command);
+            var ps = sortPitchEntries(s.pitches);
+            if (ps.length) ps.forEach(function (p) { addPitchRow(p[0], p[1]); });
+            else addPitchRow('포심', 50);
+          }
+        } else {
+          document.getElementById('add-modal-title').textContent = '선수 / 시즌 추가';
+          document.getElementById('f-edit-id').value = '';
+          document.getElementById('f-orig-year').value = '';
+          document.getElementById('f-type').disabled = false;
+          document.getElementById('f-type').value = state.activeTab;
+          document.getElementById('f-name').value = '';
+          document.getElementById('f-year').value = '2026';
+          document.getElementById('f-team').value = state.teamFilter !== '전체' ? state.teamFilter : 'LG';
+          document.getElementById('f-memo').value = '';
+          toggleAddFormType(state.activeTab);
+          addDefRow('CF', 50);
+          addPitchRow('포심', 50);
+        }
+        document.getElementById('add-overlay').classList.remove('hidden');
+      }
+
+      function parseBulkText(rawText, year, team, mode) {
+        var rawLines = String(rawText || '').split(/\r?\n/);
+        var merged = [];
+        rawLines.forEach(function (line) {
+          var t = line.trim();
+          if (!t) return;
+          if (/^[^:：]+[:：]/.test(t)) {
+            merged.push(t);
+          } else if (merged.length > 0) {
+            merged[merged.length - 1] += ' ' + t;
+          }
+        });
+
+        var results = [];
+        merged.forEach(function (entry) {
+          var m = entry.match(/^([^:：]+)[:：](.+)$/);
+          if (!m) return;
+          var name = m[1].trim();
+          var body = m[2].trim();
+          var isPitcher = mode === 'pitcher' || (mode === 'auto' && /(제구|포심|투심|커터|슬라|커브|첸졉|포크|스플)/.test(body));
+          var convertedFork = false;
+
+          if (!isPitcher) {
+            var contact = 50, eye = 50, power = 50, speed = 50;
+            var defense = {};
+            var cm = body.match(/컨택\s*(\d+)/); if (cm) contact = clampGrade(cm[1]);
+            var em = body.match(/선구\s*(\d+)/); if (em) eye = clampGrade(em[1]);
+            var pm = body.match(/파워\s*(\d+)/); if (pm) power = clampGrade(pm[1]);
+            var sm = body.match(/주루\s*(\d+)/); if (sm) speed = clampGrade(sm[1]);
+
+            var posRe = /\b(C|1B|2B|3B|SS|LF|CF|RF|DH)\s*(\d+)\b/gi;
+            var pm2;
+            while ((pm2 = posRe.exec(body)) !== null) {
+              var pk = pm2[1].toUpperCase();
+              if (pk === 'DH') continue;
+              defense[pk] = clampGrade(pm2[2]);
+            }
+            results.push({
+              type: 'hitter',
+              name: name,
+              convertedFork: false,
+              season: { year: year, team: team, contact: contact, eye: eye, power: power, speed: speed, defense: defense }
+            });
+          } else {
+            var cmd = 50;
+            var cmdM = body.match(/제구\s*(\d+)/);
+            if (cmdM) cmd = clampGrade(cmdM[1]);
+            var pitchPart = body.split('/')[0] || body;
+            var pitches = {};
+            var tokenRe = /([가-힣a-zA-Z]+)\s*(\d+)/g;
+            var tm;
+            while ((tm = tokenRe.exec(pitchPart)) !== null) {
+              var rawP = tm[1].trim();
+              if (rawP === '제구') continue;
+              if (rawP === '포크' || rawP === '포크볼') convertedFork = true;
+              var normP = normalizePitchName(rawP);
+              pitches[normP] = clampGrade(tm[2]);
+            }
+            results.push({
+              type: 'pitcher',
+              name: name,
+              convertedFork: convertedFork,
+              season: { year: year, team: team, pitches: normalizePitchMap(pitches), command: cmd }
+            });
+          }
+        });
+        return results;
+      }
+
+      function updateBulkPreview() {
+        var text = document.getElementById('b-textarea').value;
+        var year = Number(document.getElementById('b-year').value) || 2026;
+        var team = document.getElementById('b-team').value || 'LG';
+        var mode = document.getElementById('b-mode').value || 'auto';
+        state.parsedBulk = parseBulkText(text, year, team, mode);
+
+        var btn = document.getElementById('btn-bulk-save');
+        btn.disabled = state.parsedBulk.length === 0;
+        btn.textContent = '파싱 결과 저장 (' + state.parsedBulk.length + '건)';
+
+        var box = document.getElementById('bulk-preview');
+        if (!state.parsedBulk.length) {
+          box.innerHTML = '<div class="hint-text">위 입력창에 붙여넣으면 파싱 결과가 여기에 실시간 표시됩니다.</div>';
+          return;
+        }
+        box.innerHTML = state.parsedBulk.map(function (r) {
+          var badge = r.type === 'hitter' ? '타자' : '투수';
+          var forkTag = r.convertedFork ? ' <span class="corner-tag">포크 → 스플</span>' : '';
+          var summary = r.type === 'hitter'
+            ? ('컨택 ' + r.season.contact + ' / 선구 ' + r.season.eye + ' / 파워 ' + r.season.power + ' / 주루 ' + r.season.speed + ' · ' +
+               sortDefenseEntries(r.season.defense).map(function (d) { return d[0] + ' ' + d[1]; }).join(', '))
+            : (sortPitchEntries(r.season.pitches).map(function (p) { return p[0] + ' ' + p[1]; }).join(', ') + ' / 제구 ' + r.season.command);
+          return '<div style="padding:6px 0;border-bottom:1px solid #F2F4F7;font-size:12px;">' +
+            '<span class="badge-soft" style="margin-right:6px;">' + badge + '</span>' +
+            '<strong>' + escapeHtml(r.name) + '</strong>' + forkTag +
+            '<span style="color:#475467;margin-left:8px;">' + escapeHtml(summary) + '</span></div>';
+        }).join('');
+      }
+
+      /* ======================================================================
+         12. DATA PERSISTENCE (Local + Firestore Dynamic Import)
+         ====================================================================== */
+      function upsertPlayerSeasonLocal(type, name, seasonObj) {
+        var existing = state.players.find(function (p) {
+          return p.type === type && p.name === name;
+        });
+        if (!existing) {
+          existing = normalizePlayer({
+            id: makeId(type, name),
+            type: type,
+            name: name,
+            team: seasonObj.team || 'LG',
+            memo: '',
+            seasons: [seasonObj]
+          });
+          state.players.push(existing);
+          return existing;
+        }
+        var idx = existing.seasons.findIndex(function (s) { return s.year === seasonObj.year; });
+        if (idx !== -1) existing.seasons[idx] = seasonObj;
+        else existing.seasons.push(seasonObj);
+        existing.seasons.sort(function (a, b) { return b.year - a.year; });
+        existing.team = existing.seasons[0].team || existing.team;
+        return existing;
+      }
+
+      function playerToDoc(p) {
+        var sMap = {};
+        p.seasons.forEach(function (s) {
+          sMap[String(s.year)] = p.type === 'hitter'
+            ? { year: s.year, team: s.team, contact: s.contact, eye: s.eye, power: s.power, speed: s.speed, defense: stripDHFromDefense(s.defense) }
+            : { year: s.year, team: s.team, pitches: normalizePitchMap(s.pitches), command: s.command };
+        });
+        return { id: p.id, role: p.type, name: p.name, team: p.team, memo: p.memo || '', seasons: sMap, updatedAt: Date.now() };
+      }
+
+      async function savePlayer(p) {
+        if (!state.fbConnected || state.mode === 'local') {
+          saveLocalPlayers();
+          return true;
+        }
+        try {
+          var docRef = fb.fsMod.doc.apply(null, [fb.db].concat(fb.colPath, [p.id]));
+          await fb.fsMod.setDoc(docRef, playerToDoc(p));
+          return true;
+        } catch (err) {
+          console.warn('[Firestore Save Fallback]', err);
+          saveLocalPlayers();
+          showToast('DB 저장 실패: 로컬에 임시 저장했습니다.', true);
+          return false;
+        }
+      }
+
+      async function savePlayersBatch(list) {
+        if (!state.fbConnected || state.mode === 'local') {
+          saveLocalPlayers();
+          return true;
+        }
+        try {
+          var batch = fb.fsMod.writeBatch(fb.db);
+          list.forEach(function (p) {
+            var docRef = fb.fsMod.doc.apply(null, [fb.db].concat(fb.colPath, [p.id]));
+            batch.set(docRef, playerToDoc(p));
+          });
+          await batch.commit();
+          return true;
+        } catch (err) {
+          console.warn('[Firestore Batch Fallback]', err);
+          saveLocalPlayers();
+          showToast('DB 일괄 저장 실패: 로컬에 저장했습니다.', true);
+          return false;
+        }
+      }
+
+      async function deletePlayerRemote(playerId) {
+        if (!state.fbConnected || state.mode === 'local') {
+          saveLocalPlayers();
+          return true;
+        }
+        try {
+          var docRef = fb.fsMod.doc.apply(null, [fb.db].concat(fb.colPath, [playerId]));
+          await fb.fsMod.deleteDoc(docRef);
+          return true;
+        } catch (err) {
+          console.warn('[Firestore Delete Fallback]', err);
+          saveLocalPlayers();
+          return false;
+        }
+      }
+
+      function withTimeout(promise, ms) {
+        return Promise.race([
+          promise,
+          new Promise(function (_, reject) {
+            setTimeout(function () { reject(new Error('timeout')); }, ms);
+          })
+        ]);
+      }
+
+      async function initFirebaseAsync() {
+        var config = null;
+        var mode = 'local';
+
+        if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+          config = CUSTOM_FIREBASE_CONFIG;
+          mode = 'standalone-firebase';
+        } else if (typeof window.__firebase_config !== 'undefined' && window.__firebase_config) {
+          try {
+            var parsed = typeof window.__firebase_config === 'string'
+              ? JSON.parse(window.__firebase_config)
+              : window.__firebase_config;
+            if (parsed && parsed.apiKey && parsed.projectId) {
+              config = parsed;
+              mode = 'canvas-firebase';
+            }
+          } catch (e) {
+            config = null;
+          }
+        }
+
+        if (!config) return;
+
+        try {
+          var mods = await withTimeout(Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js')
+          ]), 6000);
+
+          var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+          fb.app = appMod.initializeApp(config);
+          fb.auth = authMod.getAuth(fb.app);
+          fb.db = fsMod.getFirestore(fb.app);
+          fb.authMod = authMod;
+          fb.fsMod = fsMod;
+          state.mode = mode;
+
+          if (mode === 'canvas-firebase') {
+            var safeAppId = typeof window.__app_id !== 'undefined' ? String(window.__app_id) : 'default-app-id';
+            fb.colPath = ['artifacts', safeAppId, 'public', 'data', 'players'];
+            if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+              await authMod.signInWithCustomToken(fb.auth, window.__initial_auth_token).catch(function () {});
+            } else {
+              await authMod.signInAnonymously(fb.auth).catch(function () {});
+            }
+          } else {
+            fb.colPath = ['players'];
+          }
+
+          authMod.onAuthStateChanged(fb.auth, function (u) {
+            state.currentUser = u || null;
+            renderAll();
+            if (state.drawerPlayerId) renderDrawer();
+          });
+
+          var colRef = fsMod.collection.apply(null, [fb.db].concat(fb.colPath));
+          fb.unsub = fsMod.onSnapshot(colRef, function (snap) {
+            state.fbConnected = true;
+            if (snap.empty) {
+              state.fbDbEmpty = true;
+              // Keep displaying current 34 players seamlessly
+            } else {
+              state.fbDbEmpty = false;
+              var loaded = [];
+              snap.forEach(function (d) {
+                var p = normalizePlayer(Object.assign({ id: d.id }, d.data()));
+                if (p) loaded.push(p);
+              });
+              if (loaded.length) state.players = loaded;
+            }
+            renderAll();
+            if (state.drawerPlayerId) renderDrawer();
+          }, function (err) {
+            console.warn('[Firestore Snapshot Fallback]', err);
+            state.fbConnected = false;
+            state.mode = 'local';
+            renderAll();
+          });
+        } catch (err) {
+          console.warn('[Firebase Async Load Skipped]', err);
+          state.fbConnected = false;
+          state.mode = 'local';
+          renderAll();
+        }
+      }
+
+      /* ======================================================================
+         13. EXPORT / IMPORT
+         ====================================================================== */
+      function downloadFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportJSON() {
+        downloadFile('kbo-2080-archive.json', JSON.stringify(state.players, null, 2), 'application/json;charset=utf-8');
+        showToast('JSON 백업 파일을 다운로드했습니다.');
+      }
+
+      function exportCSV() {
+        var isHitter = state.activeTab === 'hitter';
+        var lines = [];
+        if (isHitter) {
+          lines.push('이름,시즌,구단,컨택,선구,파워,주루,수비');
+          state.players.filter(function (p) { return p.type === 'hitter'; }).forEach(function (p) {
+            p.seasons.forEach(function (s) {
+              var defStr = sortDefenseEntries(s.defense).map(function (d) { return d[0] + ' ' + d[1]; }).join(' / ');
+              lines.push([p.name, s.year, s.team || p.team, s.contact, s.eye, s.power, s.speed, '"' + defStr + '"'].join(','));
+            });
+          });
+        } else {
+          var pKeys = getAllPitchesInUse();
+          lines.push(['이름', '시즌', '구단'].concat(pKeys, ['제구']).join(','));
+          state.players.filter(function (p) { return p.type === 'pitcher'; }).forEach(function (p) {
+            p.seasons.forEach(function (s) {
+              var vals = pKeys.map(function (k) { return s.pitches[k] != null ? s.pitches[k] : ''; });
+              lines.push([p.name, s.year, s.team || p.team].concat(vals, [s.command]).join(','));
+            });
+          });
+        }
+        downloadFile('kbo-2080-' + (isHitter ? 'hitters' : 'pitchers') + '.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+        showToast('CSV 파일을 다운로드했습니다.');
+      }
+
+      /* ======================================================================
+         14. STATUS MODAL
+         ====================================================================== */
+      function openStatusModal() {
+        var desc = document.getElementById('st-modal-desc');
+        var authBox = document.getElementById('st-auth-box');
+        var signedInBox = document.getElementById('st-signed-in');
+        var loginForm = document.getElementById('form-login');
+        var seedBox = document.getElementById('st-seed-box');
+
+        if (state.mode === 'local' || !state.fbConnected) {
+          desc.textContent = '현재 로컬 미리보기 모드로 동작 중입니다. 추가·수정한 데이터는 이 브라우저에 자동 저장됩니다.';
+          authBox.classList.add('hidden');
+          seedBox.classList.add('hidden');
+        } else {
+          desc.textContent = state.canEdit
+            ? '실시간 Firestore DB에 연결되었으며 관리자 편집 권한이 활성화되어 있습니다.'
+            : '실시간 Firestore DB에 연결되었습니다. 현재는 열람 전용 상태입니다.';
+          authBox.classList.remove('hidden');
+          if (state.currentUser && !state.currentUser.isAnonymous) {
+            signedInBox.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+            document.getElementById('st-user-email').textContent = state.currentUser.email || '로그인됨';
+            document.getElementById('st-user-uid').textContent = state.currentUser.uid;
+          } else {
+            signedInBox.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+          }
+          seedBox.classList.toggle('hidden', !state.canEdit);
+        }
+        document.getElementById('status-overlay').classList.remove('hidden');
+      }
+
+      /* ======================================================================
+         15. SEARCH AUTOCOMPLETE
+         ====================================================================== */
+      function renderSearchDropdown() {
+        var dd = document.getElementById('search-dropdown');
+        var q = state.searchQuery.trim().toLowerCase();
+        if (!q) {
+          dd.classList.add('hidden');
+          return;
+        }
+        var matches = state.players.filter(function (p) {
+          return p.name.toLowerCase().indexOf(q) !== -1 || p.team.toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 8);
+        if (!matches.length) {
+          dd.innerHTML = '<div class="search-item" style="color:var(--muted);">일치하는 선수가 없습니다.</div>';
+        } else {
+          dd.innerHTML = matches.map(function (p) {
+            return '<button type="button" class="search-item" data-jump-id="' + escapeHtml(p.id) + '">' +
+              '<span><strong>' + escapeHtml(p.name) + '</strong> <span class="badge-soft">' + (p.type === 'hitter' ? '타자' : '투수') + '</span></span>' +
+              '<span class="hint-text tabular">' + escapeHtml(p.team) + ' · ' + p.seasons.length + '시즌</span></button>';
+          }).join('');
+        }
+        dd.classList.remove('hidden');
+      }
+
+      /* ======================================================================
+         16. EVENT LISTENERS (Pure addEventListener, zero inline onclick)
+         ====================================================================== */
+      function bindEvents() {
+        // Tabs
+        document.getElementById('tab-hitter').addEventListener('click', function () {
+          if (state.activeTab === 'hitter') return;
+          state.activeTab = 'hitter';
+          state.sortKey = 'name';
+          state.sortDir = 'asc';
+          state.compareIds = [];
+          renderAll();
+        });
+        document.getElementById('tab-pitcher').addEventListener('click', function () {
+          if (state.activeTab === 'pitcher') return;
+          state.activeTab = 'pitcher';
+          state.sortKey = 'name';
+          state.sortDir = 'asc';
+          state.compareIds = [];
+          renderAll();
+        });
+
+        // Pitcher View Toggle
+        document.getElementById('view-compact').addEventListener('click', function () {
+          state.pitcherView = 'compact';
+          renderAll();
+        });
+        document.getElementById('view-matrix').addEventListener('click', function () {
+          state.pitcherView = 'matrix';
+          renderAll();
+        });
+
+        // Filters
+        document.getElementById('filter-season').addEventListener('change', function (e) {
+          state.seasonFilter = e.target.value;
+          renderAll();
+        });
+        document.getElementById('filter-team').addEventListener('change', function (e) {
+          state.teamFilter = e.target.value;
+          renderAll();
+        });
+        document.getElementById('btn-reset-filters').addEventListener('click', function () {
+          state.teamFilter = '전체';
+          state.posFilter = '전체';
+          state.pitchFilter = '전체';
+          state.searchQuery = '';
+          document.getElementById('global-search').value = '';
+          document.getElementById('filter-team').value = '전체';
+          renderAll();
+        });
+
+        // Chips Delegation
+        document.getElementById('filter-row-chips').addEventListener('click', function (e) {
+          var posBtn = e.target.closest('[data-chip-pos]');
+          if (posBtn) {
+            state.posFilter = posBtn.dataset.chipPos;
+            renderAll();
+            return;
+          }
+          var pBtn = e.target.closest('[data-chip-pitch]');
+          if (pBtn) {
+            state.pitchFilter = pBtn.dataset.chipPitch;
+            renderAll();
+          }
+        });
+
+        // Search
+        var searchEl = document.getElementById('global-search');
+        searchEl.addEventListener('input', function (e) {
+          state.searchQuery = e.target.value;
+          renderAll();
+          renderSearchDropdown();
+        });
+        document.getElementById('btn-search-clear').addEventListener('click', function () {
+          state.searchQuery = '';
+          searchEl.value = '';
+          document.getElementById('search-dropdown').classList.add('hidden');
+          renderAll();
+        });
+        document.getElementById('search-dropdown').addEventListener('click', function (e) {
+          var item = e.target.closest('[data-jump-id]');
+          if (!item) return;
+          document.getElementById('search-dropdown').classList.add('hidden');
+          openDrawer(item.dataset.jumpId);
+        });
+
+        // Table Sort
+        document.getElementById('table-head').addEventListener('click', function (e) {
+          var th = e.target.closest('th[data-sort]');
+          if (!th) return;
+          var key = th.dataset.sort;
+          if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          else {
+            state.sortKey = key;
+            state.sortDir = (key === 'name' || key === 'team') ? 'asc' : 'desc';
+          }
+          renderAll();
+        });
+
+        // Table Body Delegation
+        document.getElementById('table-body').addEventListener('click', function (e) {
+          var chk = e.target.closest('input[data-cmp-id]');
+          if (chk) {
+            e.stopPropagation();
+            var id = chk.dataset.cmpId;
+            if (chk.checked) {
+              if (state.compareIds.length >= 3) {
+                chk.checked = false;
+                showToast('비교는 최대 3명까지 선택할 수 있습니다.');
+                return;
+              }
+              state.compareIds.push(id);
+            } else {
+              state.compareIds = state.compareIds.filter(function (x) { return x !== id; });
+            }
+            document.getElementById('compare-count').textContent = state.compareIds.length;
+            document.getElementById('btn-compare').disabled = state.compareIds.length < 2;
+            return;
+          }
+          var editBtn = e.target.closest('button[data-edit-id]');
+          if (editBtn) {
+            e.stopPropagation();
+            var p = state.players.find(function (x) { return x.id === editBtn.dataset.editId; });
+            if (p) openAddModal(p, Number(editBtn.dataset.editYr));
+            return;
+          }
+          if (e.target.closest('[data-stop]')) return;
+          var tr = e.target.closest('tr[data-open-id]');
+          if (tr) openDrawer(tr.dataset.openId, Number(tr.dataset.openYr));
+        });
+
+        // Header Buttons
+        document.getElementById('btn-compare').addEventListener('click', openCompareModal);
+        document.getElementById('btn-open-add').addEventListener('click', function () { openAddModal(null); });
+        document.getElementById('btn-status-modal').addEventListener('click', openStatusModal);
+
+        // Export / Manage Dropdown
+        document.getElementById('btn-export-menu').addEventListener('click', function () {
+          document.getElementById('export-dropdown').classList.toggle('hidden');
+        });
+        document.getElementById('act-export-json').addEventListener('click', function () {
+          document.getElementById('export-dropdown').classList.add('hidden');
+          exportJSON();
+        });
+        document.getElementById('act-export-csv').addEventListener('click', function () {
+          document.getElementById('export-dropdown').classList.add('hidden');
+          exportCSV();
+        });
+        document.getElementById('input-import-json').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = async function () {
+            try {
+              var parsed = JSON.parse(String(reader.result || ''));
+              if (!Array.isArray(parsed)) throw new Error('Invalid JSON');
+              var normalized = parsed.map(normalizePlayer).filter(Boolean);
+              if (!normalized.length) throw new Error('No players');
+              state.players = normalized;
+              await savePlayersBatch(state.players);
+              renderAll();
+              showToast(normalized.length + '명의 JSON 데이터를 불러왔습니다.');
+            } catch (err) {
+              showToast('유효한 JSON 백업 파일이 아닙니다.', true);
+            } finally {
+              e.target.value = '';
+              document.getElementById('export-dropdown').classList.add('hidden');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+        document.getElementById('act-reset-seed').addEventListener('click', function () {
+          document.getElementById('export-dropdown').classList.add('hidden');
+          openConfirm('초기 34명 데이터 복원', '추가·수정한 내역을 지우고 초기 2026 LG 트윈스(타자 16명 · 투수 18명) 데이터로 복원할까요?', async function () {
+            state.players = clone(INITIAL_PLAYERS);
+            state.compareIds = [];
+            await savePlayersBatch(state.players);
+            renderAll();
+            showToast('초기 34명 데이터로 복원되었습니다.');
+          }, '복원');
+        });
+
+        // Drawer Actions
+        document.getElementById('drw-season-pills').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-drw-year]');
+          if (!btn) return;
+          state.drawerYear = Number(btn.dataset.drwYear);
+          renderDrawer();
+        });
+        document.getElementById('drw-btn-edit').addEventListener('click', function () {
+          var p = state.players.find(function (x) { return x.id === state.drawerPlayerId; });
+          if (p) openAddModal(p, state.drawerYear);
+        });
+        document.getElementById('drw-btn-new-season').addEventListener('click', function () {
+          var p = state.players.find(function (x) { return x.id === state.drawerPlayerId; });
+          if (!p) return;
+          openAddModal(null);
+          document.getElementById('f-type').value = p.type;
+          document.getElementById('f-name').value = p.name;
+          document.getElementById('f-team').value = p.team;
+          document.getElementById('f-year').value = String((p.seasons[0].year || 2026) + 1);
+          toggleAddFormType(p.type);
+        });
+        document.getElementById('drw-btn-compare').addEventListener('click', function () {
+          var p = state.players.find(function (x) { return x.id === state.drawerPlayerId; });
+          if (!p) return;
+          if (p.type !== state.activeTab) {
+            state.activeTab = p.type;
+            state.compareIds = [];
+          }
+          if (state.compareIds.indexOf(p.id) === -1) {
+            if (state.compareIds.length >= 3) {
+              showToast('비교는 최대 3명까지 선택할 수 있습니다.');
+              return;
+            }
+            state.compareIds.push(p.id);
+          }
+          renderAll();
+          showToast(p.name + ' 선수를 비교 목록에 담았습니다.');
+        });
+        document.getElementById('drw-btn-del-season').addEventListener('click', function () {
+          var p = state.players.find(function (x) { return x.id === state.drawerPlayerId; });
+          if (!p || p.seasons.length <= 1) return;
+          var yr = state.drawerYear;
+          openConfirm(p.name + ' · ' + yr + ' 시즌 삭제', '이 시즌 기록만 삭제합니다. 계속할까요?', async function () {
+            p.seasons = p.seasons.filter(function (s) { return s.year !== yr; });
+            state.drawerYear = p.seasons[0].year;
+            await savePlayer(p);
+            renderDrawer();
+            renderAll();
+            showToast(yr + ' 시즌 기록이 삭제되었습니다.');
+          }, '삭제');
+        });
+        document.getElementById('drw-btn-del-player').addEventListener('click', function () {
+          var p = state.players.find(function (x) { return x.id === state.drawerPlayerId; });
+          if (!p) return;
+          openConfirm(p.name + ' 삭제', '이 선수의 모든 시즌 기록을 삭제할까요?', async function () {
+            state.players = state.players.filter(function (x) { return x.id !== p.id; });
+            state.compareIds = state.compareIds.filter(function (id) { return id !== p.id; });
+            closeDrawer();
+            await deletePlayerRemote(p.id);
+            renderAll();
+            showToast(p.name + ' 선수가 삭제되었습니다.');
+          }, '삭제');
+        });
+
+        // Add/Edit Modal Tabs & Form
+        document.getElementById('add-tab-single').addEventListener('click', function () {
+          document.getElementById('add-tab-single').classList.add('active');
+          document.getElementById('add-tab-bulk').classList.remove('active');
+          document.getElementById('form-single').classList.remove('hidden');
+          document.getElementById('panel-bulk').classList.add('hidden');
+        });
+        document.getElementById('add-tab-bulk').addEventListener('click', function () {
+          document.getElementById('add-tab-bulk').classList.add('active');
+          document.getElementById('add-tab-single').classList.remove('active');
+          document.getElementById('panel-bulk').classList.remove('hidden');
+          document.getElementById('form-single').classList.add('hidden');
+        });
+        document.getElementById('f-type').addEventListener('change', function (e) {
+          toggleAddFormType(e.target.value);
+        });
+        document.getElementById('btn-add-def-row').addEventListener('click', function () { addDefRow('LF', 50); });
+        document.getElementById('btn-add-pitch-row').addEventListener('click', function () { addPitchRow('슬라', 50); });
+        document.getElementById('form-single').addEventListener('click', function (e) {
+          if (e.target.closest('[data-remove-row]')) {
+            e.target.closest('.dyn-row').remove();
+          }
+        });
+
+        document.getElementById('form-single').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var errEl = document.getElementById('form-single-error');
+          errEl.classList.add('hidden');
+          var name = document.getElementById('f-name').value.trim();
+          var year = Number(document.getElementById('f-year').value);
+          var team = document.getElementById('f-team').value || 'LG';
+          var type = document.getElementById('f-type').value;
+          var memo = document.getElementById('f-memo').value.trim();
+
+          if (!name) {
+            errEl.textContent = '선수 이름을 입력해 주세요.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (!year || year < 1982 || year > 2100) {
+            errEl.textContent = '올바른 시즌 연도를 입력해 주세요.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          var seasonObj;
+          if (type === 'hitter') {
+            var def = {};
+            document.querySelectorAll('#f-def-rows .dyn-row').forEach(function (row) {
+              var pk = row.querySelector('.def-pos').value;
+              var sc = clampGrade(row.querySelector('.def-score').value);
+              if (pk && pk !== 'DH') def[pk] = sc;
+            });
+            seasonObj = {
+              year: year,
+              team: team,
+              contact: clampGrade(document.getElementById('f-contact').value),
+              eye: clampGrade(document.getElementById('f-eye').value),
+              power: clampGrade(document.getElementById('f-power').value),
+              speed: clampGrade(document.getElementById('f-speed').value),
+              defense: def
+            };
+          } else {
+            var pitches = {};
+            document.querySelectorAll('#f-pitch-rows .dyn-row').forEach(function (row) {
+              var rawName = row.querySelector('.pitch-name').value.trim();
+              if (!rawName) return;
+              var pk = normalizePitchName(rawName);
+              pitches[pk] = clampGrade(row.querySelector('.pitch-score').value);
+            });
+            seasonObj = {
+              year: year,
+              team: team,
+              pitches: normalizePitchMap(pitches),
+              command: clampGrade(document.getElementById('f-command').value)
+            };
+          }
+
+          var target = upsertPlayerSeasonLocal(type, name, seasonObj);
+          if (memo) target.memo = memo;
+          await savePlayer(target);
+
+          state.activeTab = type;
+          document.getElementById('add-overlay').classList.add('hidden');
+          renderAll();
+          if (state.drawerPlayerId === target.id) {
+            state.drawerYear = year;
+            renderDrawer();
+          }
+          showToast('저장되었습니다.');
+        });
+
+        // Bulk Paste
+        ['b-textarea', 'b-year', 'b-team', 'b-mode'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateBulkPreview);
+          document.getElementById(id).addEventListener('change', updateBulkPreview);
+        });
+        document.getElementById('btn-bulk-save').addEventListener('click', async function () {
+          if (!state.parsedBulk.length) return;
+          var touched = state.parsedBulk.map(function (r) {
+            return upsertPlayerSeasonLocal(r.type, r.name, r.season);
+          });
+          await savePlayersBatch(touched);
+          document.getElementById('b-textarea').value = '';
+          updateBulkPreview();
+          document.getElementById('add-overlay').classList.add('hidden');
+          renderAll();
+          showToast(touched.length + '건이 저장되었습니다.');
+        });
+
+        // Seed DB Buttons
+        function runSeedUpload() {
+          openConfirm('초기 데이터 DB 업로드', '2026 LG 트윈스(타자 16명 · 투수 18명) 데이터를 Firestore에 일괄 업로드합니다.', async function () {
+            state.players = clone(INITIAL_PLAYERS);
+            var ok = await savePlayersBatch(state.players);
+            if (ok) {
+              state.fbDbEmpty = false;
+              renderAll();
+              document.getElementById('status-overlay').classList.add('hidden');
+              showToast('초기 34명 데이터가 DB에 업로드되었습니다.');
+            }
+          }, '업로드');
+        }
+        document.getElementById('btn-seed-banner').addEventListener('click', runSeedUpload);
+        document.getElementById('btn-seed-modal').addEventListener('click', runSeedUpload);
+
+        // Copy Firestore Security Rules
+        document.getElementById('btn-copy-rules').addEventListener('click', function () {
+          var txt = document.getElementById('rules-code').textContent;
+          var ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast('보안 규칙을 복사했습니다.'); }
+          catch (e) { showToast('복사에 실패했습니다. 직접 드래그해 복사하세요.', true); }
+          ta.remove();
+        });
+
+        // Firebase Login / Logout inside Status Modal
+        document.getElementById('btn-google-login').addEventListener('click', async function () {
+          if (!fb.auth || !fb.authMod) return;
+          var errEl = document.getElementById('login-error');
+          errEl.classList.add('hidden');
+          try {
+            var provider = new fb.authMod.GoogleAuthProvider();
+            await fb.authMod.signInWithPopup(fb.auth, provider);
+            document.getElementById('status-overlay').classList.add('hidden');
+            showToast('로그인되었습니다.');
+          } catch (err) {
+            errEl.textContent = err && err.code === 'auth/popup-blocked'
+              ? '팝업이 차단되었습니다. 브라우저 팝업 차단을 해제해 주세요.'
+              : 'Google 로그인에 실패했습니다.';
+            errEl.classList.remove('hidden');
+          }
+        });
+        document.getElementById('form-login').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (!fb.auth || !fb.authMod) return;
+          var errEl = document.getElementById('login-error');
+          errEl.classList.add('hidden');
+          try {
+            await fb.authMod.signInWithEmailAndPassword(
+              fb.auth,
+              document.getElementById('login-email').value.trim(),
+              document.getElementById('login-password').value
+            );
+            document.getElementById('login-password').value = '';
+            document.getElementById('status-overlay').classList.add('hidden');
+            showToast('로그인되었습니다.');
+          } catch (err) {
+            errEl.textContent = '이메일 또는 비밀번호를 확인해 주세요.';
+            errEl.classList.remove('hidden');
+          }
+        });
+        document.getElementById('btn-logout').addEventListener('click', async function () {
+          if (!fb.auth || !fb.authMod) return;
+          await fb.authMod.signOut(fb.auth);
+          document.getElementById('status-overlay').classList.add('hidden');
+          showToast('로그아웃되었습니다.');
+        });
+
+        // Confirm Modal
+        document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('confirm-ok').addEventListener('click', function () {
+          var fn = confirmCb;
+          closeConfirm();
+          if (fn) fn();
+        });
+
+        // Global Close & Outside Clicks
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest('#search-wrap')) document.getElementById('search-dropdown').classList.add('hidden');
+          if (!e.target.closest('#export-menu-wrap')) document.getElementById('export-dropdown').classList.add('hidden');
+          var cl = e.target.closest('[data-close]');
+          if (!cl) return;
+          var w = cl.dataset.close;
+          if (w === 'drawer') closeDrawer();
+          if (w === 'compare') document.getElementById('compare-overlay').classList.add('hidden');
+          if (w === 'add') document.getElementById('add-overlay').classList.add('hidden');
+          if (w === 'status') document.getElementById('status-overlay').classList.add('hidden');
+          if (w === 'confirm') closeConfirm();
+        });
+
+        // Shortcuts: '/' to search, 'Escape' to close
+        document.addEventListener('keydown', function (e) {
+          if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            searchEl.focus();
+          } else if (e.key === 'Escape') {
+            if (!document.getElementById('confirm-overlay').classList.contains('hidden')) closeConfirm();
+            else if (!document.getElementById('add-overlay').classList.contains('hidden')) document.getElementById('add-overlay').classList.add('hidden');
+            else if (!document.getElementById('compare-overlay').classList.contains('hidden')) document.getElementById('compare-overlay').classList.add('hidden');
+            else if (!document.getElementById('status-overlay').classList.contains('hidden')) document.getElementById('status-overlay').classList.add('hidden');
+            else if (!document.getElementById('drawer-overlay').classList.contains('hidden')) closeDrawer();
+          }
+        });
+      }
+
+      /* ======================================================================
+         17. BOOT (Immediate synchronous render + async Firebase enhancement)
+         ====================================================================== */
+      document.addEventListener('DOMContentLoaded', function () {
+        state.players = loadLocalPlayers();
+        populateDropdowns();
+        renderLegend();
+        bindEvents();
+        renderAll();
+        initFirebaseAsync();
+      });
+    })();
+  </script>
+</body>
+</html>
